@@ -1,0 +1,18 @@
+# Profil « accounting » : la comptabilité tourne comme un système à part.
+#
+#   APP_PORT=8081 SPRING_PROFILES_ACTIVE=accounting mvn spring-boot:run
+#
+# Même base de données (la comptabilité lit les factures et les encaissements),
+# mais processus, port, cookie de session et retour Google distincts de ceux de
+# l'application de facturation : ouvrir une session d'un côté n'ouvre rien de
+# l'autre.
+server:
+  port: ${ACCOUNTING_PORT:8081}
+  servlet:
+    session:
+      cookie:
+        name: REGIDESO_ACCOUNTING_SESSION
+
+app:
+  # Le serveur de développement de la comptabilité.
+  allowed-origins: ${ACCOUNTING_ALLOWED_ORIGINS:http://127.0.0.1:5174,http://localhost:5174}

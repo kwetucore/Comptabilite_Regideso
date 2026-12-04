@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.vite/
+
+# Secrets et configuration locale
+.env
+server/.env
+secrets/
+*.key
+
+# Base de données de développement et journaux
+.pgdata/
+api.log
+backups/
+*.dump
+*.dump.enc
+*.sha256
+
+# Build serveur
+server/target/

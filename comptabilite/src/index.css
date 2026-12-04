@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Titres en serif éditorial (comme les pages institutionnelles),
+   * interface et données en sans-serif pour rester lisibles et denses. */
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-navy-950: #061829;
+  --color-navy-900: #0b2b4a;
+  --color-navy-800: #12385c;
+  --color-navy-700: #1b4973;
+
+  /* Bleus repris du logo REGIDESO (ciel → eau profonde). */
+  --color-brand-700: #16399e;
+  --color-brand-600: #1a51c9;
+  --color-brand-500: #2161e8;
+  --color-brand-400: #4a8ff5;
+  --color-brand-300: #7cc4ff;
+  --color-brand-100: #d8ecff;
+
+  /*
+   * Accent secondaire : les bleus du rail latéral. Le nom « water » est
+   * conservé pour que tous les composants (liens, puces, anneaux de focus,
+   * barres de graphique) suivent la même couleur sans être modifiés.
+   */
+  --color-water-600: #1a51c9; /* = brand-600 */
+  --color-water-500: #2161e8; /* = brand-500 */
+  --color-water-400: #7cc4ff; /* = brand-300, lisible sur navy */
+  --color-water-100: #d8ecff; /* = brand-100 */
+  --color-water-50: #f2f7ff;
+
+  --color-ink-900: #111c2d;
+  --color-ink-800: #1b2a3e;
+  --color-ink-600: #46586e;
+  --color-ink-400: #6b7d93;
+
+  --color-sand-50: #f4f6f8;
+  --color-sand-100: #eaeff4;
+  --color-line: #dce3eb;
+
+  --color-danger-600: #b42318;
+  --color-danger-50: #fef3f2;
+}
+
+@layer base {
+  :root {
+    /* Largeur du rail latéral (mis à jour par la page Comptabilité). */
+    --rail-w: 248px;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-ink-800);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-ink-900);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-water-100);
+    color: var(--color-navy-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-water-600);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .code-id {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  /* Barre latérale : piste transparente et curseur arrondi, dans les tons du rail. */
+  /*
+   * Chromium ignore ::-webkit-scrollbar dès que scrollbar-width/-color sont
+   * reconnus : on réserve donc ces propriétés aux navigateurs sans pseudo-éléments.
+   */
+  @supports not selector(::-webkit-scrollbar) {
+    .rail-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+    }
+  }
+
+  .rail-scroll::-webkit-scrollbar {
+    width: 7px;
+    height: 5px;
+  }
+
+  .rail-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Pas de flèches de défilement : elles cassent la ligne du rail. */
+  .rail-scroll::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .rail-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .rail-scroll::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.3);
+    background-clip: content-box;
+  }
+
+  .rail-scroll:hover::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 0.45);
+  }
+
+  .rail-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(255 255 255 / 0.7);
+  }
+}
+
+/* Impression d'un reçu : seul le document est envoyé à l'imprimante. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #receipt,
+  #receipt * {
+    visibility: visible;
+  }
+
+  #receipt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 24px;
+  }
+}
