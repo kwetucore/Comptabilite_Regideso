@@ -7,7 +7,7 @@ import { en } from "./en";
 export type Lang = "fr" | "en";
 
 const dictionnaires: Record<Lang, Dictionary> = { fr, en };
-const CLE_STOCKAGE_OBSOLETE = "regideso.langue";
+const CLE_LANGUE = "regideso.lang";
 
 type Contexte = {
   lang: Lang;
@@ -17,13 +17,13 @@ type Contexte = {
 
 const LanguageContext = createContext<Contexte | null>(null);
 
-/** Le site s'ouvre toujours en français ; le choix de langue ne vaut que pour la session. */
+/** Langue initiale : préférence enregistrée, sinon français. */
 function langueInitiale(): Lang {
   try {
-    // Supprime une ancienne préférence enregistrée (par exemple « en »).
-    window.localStorage.removeItem(CLE_STOCKAGE_OBSOLETE);
+    const stored = window.localStorage.getItem(CLE_LANGUE);
+    if (stored === "fr" || stored === "en") return stored;
   } catch {
-    // Stockage indisponible (navigation privée) : sans effet, on reste en français.
+    // Stockage indisponible (navigation privée) : on reste en français.
   }
   return "fr";
 }
@@ -33,6 +33,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((langue: Lang) => {
     setLangState(langue);
+    try {
+      window.localStorage.setItem(CLE_LANGUE, langue);
+    } catch {
+      // Stockage indisponible : sans effet.
+    }
   }, []);
 
   const t = dictionnaires[lang];

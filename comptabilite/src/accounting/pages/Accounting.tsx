@@ -2082,6 +2082,7 @@ export default function Accounting({
                         { label: t.accounting.usdRevenue, value: overview?.revenue ?? 0 },
                         { label: t.accounting.usdResult, value: overview?.result ?? 0 },
                         { label: t.accounting.usdReceivables, value: overview?.receivables ?? 0 },
+                        { label: t.accounting.vatDueLabel, value: overview?.vatDue ?? 0 },
                       ].map((item) => (
                         <tr key={item.label}>
                           <td className="px-4 py-2 text-ink-700">{item.label}</td>
