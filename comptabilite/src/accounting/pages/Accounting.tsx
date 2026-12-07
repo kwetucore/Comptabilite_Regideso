@@ -449,6 +449,11 @@ export default function Accounting({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [usdOpen, setUsdOpen] = useState(false);
+  const [usdRate, setUsdRate] = useState(() => {
+    const stored = Number(window.localStorage.getItem("regideso.usdRate"));
+    return Number.isFinite(stored) && stored > 0 ? stored : 2800;
+  });
 
   // Recherche globale : ouvrir l'onglet de la fiche choisie.
   useEffect(() => {
@@ -524,6 +529,10 @@ export default function Accounting({
     { accountCode: "", label: "", debit: "", credit: "" },
     { accountCode: "", label: "", debit: "", credit: "" },
   ]);
+
+  useEffect(() => {
+    window.localStorage.setItem("regideso.usdRate", String(usdRate));
+  }, [usdRate]);
 
   useEffect(() => {
     void api.sites().then(setSites).catch(() => undefined);
@@ -2033,6 +2042,75 @@ export default function Accounting({
 
       {tab === "overview" && (
         <div className="space-y-5">
+          <div className="flex justify-end">
+            <Button variant="secondary" size="sm" onClick={() => setUsdOpen(true)}>
+              {t.accounting.usdButton}
+            </Button>
+          </div>
+          <Modal open={usdOpen} title={t.accounting.usdTitle} onClose={() => setUsdOpen(false)}>
+            <div className="space-y-4 p-5">
+              <p className="text-[0.84rem] text-ink-500">
+                {t.accounting.usdRateHint}
+              </p>
+              <Field label={t.accounting.usdRateLabel}>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={usdRate || ""}
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    if (event.target.value === "") setUsdRate(0);
+                    else if (Number.isFinite(value) && value > 0) setUsdRate(value);
+                  }}
+                  placeholder="2800"
+                />
+              </Field>
+              {usdRate > 0 ? (
+                <div className="overflow-hidden rounded-md border border-line">
+                  <table className="w-full text-[0.86rem]">
+                    <thead className="bg-[#F7F9FB] text-[0.74rem] uppercase tracking-[0.06em] text-ink-400">
+                      <tr>
+                        <th className="px-4 py-2 text-left font-semibold">{lang === "en" ? "Amount" : "Montant"}</th>
+                        <th className="px-4 py-2 text-right font-semibold">CDF</th>
+                        <th className="px-4 py-2 text-right font-semibold">USD</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {[
+                        { label: t.accounting.usdCash, value: overview?.cash ?? 0 },
+                        { label: t.accounting.usdRevenue, value: overview?.revenue ?? 0 },
+                        { label: t.accounting.usdResult, value: overview?.result ?? 0 },
+                        { label: t.accounting.usdReceivables, value: overview?.receivables ?? 0 },
+                      ].map((item) => (
+                        <tr key={item.label}>
+                          <td className="px-4 py-2 text-ink-700">{item.label}</td>
+                          <td className="px-4 py-2 text-right tnum text-ink-900">{money(item.value, lang)}</td>
+                          <td className="px-4 py-2 text-right tnum font-semibold text-ink-900">
+                            ${" "}{number(item.value / usdRate, lang, 2)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="border-t border-line bg-[#F7F9FB] px-4 py-2 text-[0.74rem] text-ink-400">
+                    1 USD = {number(usdRate, lang, 2)} CDF
+                  </p>
+                </div>
+              ) : (
+                <p className="text-[0.84rem] text-ink-400">
+                  {lang === "en"
+                    ? "Enter a valid exchange rate to see the converted amounts."
+                    : "Saisissez un taux de change valide pour voir les montants convertis."}
+                </p>
+              )}
+            </div>
+            <div className="flex justify-end border-t border-line px-5 py-3">
+              <Button variant="secondary" size="sm" onClick={() => setUsdOpen(false)}>
+                {t.common.close}
+              </Button>
+            </div>
+          </Modal>
           {overview && !hasActivity && (
             <Alert tone="water">{t.accounting.emptyPeriodNotice}</Alert>
           )}

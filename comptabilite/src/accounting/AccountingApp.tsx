@@ -165,7 +165,7 @@ export default function AccountingApp() {
                       : "text-ink-400 hover:text-ink-900"
                   }`}
                 >
-                  {code}
+                  {code.toUpperCase()}
                 </button>
               ))}
             </div>
