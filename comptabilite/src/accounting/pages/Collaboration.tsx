@@ -42,6 +42,7 @@ export function Approvals() {
   const [form, setForm] = useState({ title: "", detail: "" });
   const [deciding, setDeciding] = useState<{ row: ApprovalItem; approved: boolean } | null>(null);
   const [note, setNote] = useState("");
+  const [filter, setFilter] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">("ALL");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -100,10 +101,23 @@ export function Approvals() {
     }
   };
 
+  const filteredRows =
+    filter === "ALL" ? rows : rows.filter((row) => row.status === filter);
+  const countOf = (status: "PENDING" | "APPROVED" | "REJECTED") =>
+    rows.filter((row) => row.status === status).length;
+  const filterChips: { key: "ALL" | "PENDING" | "APPROVED" | "REJECTED"; label: string; count: number }[] = [
+    { key: "ALL", label: t.common.all, count: rows.length },
+    { key: "PENDING", label: t.collab.pending, count: countOf("PENDING") },
+    { key: "APPROVED", label: t.collab.approved, count: countOf("APPROVED") },
+    { key: "REJECTED", label: t.collab.rejected, count: countOf("REJECTED") },
+  ];
+
   return (
     <div className="space-y-5">
-      <PageTitle
-        title={t.collab.approvals}
+      {failure && <Alert tone="danger">{failure}</Alert>}
+      {notice && <Alert tone="success">{notice}</Alert>}
+
+      <Card
         subtitle={t.collab.approvalsHint}
         actions={
           <div className="flex gap-2">
@@ -115,14 +129,34 @@ export function Approvals() {
             </Button>
           </div>
         }
-      />
-
-      {failure && <Alert tone="danger">{failure}</Alert>}
-      {notice && <Alert tone="success">{notice}</Alert>}
-
-      <Card bodyClassName="pt-2">
+        bodyClassName="pt-2"
+      >
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+          {filterChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => setFilter(chip.key)}
+              aria-pressed={filter === chip.key}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.74rem] font-medium transition ${
+                filter === chip.key
+                  ? "border-brand-600 bg-brand-600 text-white"
+                  : "border-line bg-white text-ink-600 hover:bg-sand-50"
+              }`}
+            >
+              {chip.label}
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[0.66rem] tabular-nums ${
+                  filter === chip.key ? "bg-white/20 text-white" : "bg-sand-100 text-ink-500"
+                }`}
+              >
+                {chip.count}
+              </span>
+            </button>
+          ))}
+        </div>
         <Table
-          rows={rows}
+          rows={filteredRows}
           keyOf={(row) => row.id}
           loading={loading}
           empty={t.common.empty}
