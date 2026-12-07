@@ -131,7 +131,7 @@ export function Approvals() {
         }
         bodyClassName="pt-2"
       >
-        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
           {filterChips.map((chip) => (
             <button
               key={chip.key}
