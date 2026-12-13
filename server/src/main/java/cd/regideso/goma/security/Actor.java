@@ -27,7 +27,7 @@ public record Actor(UUID id, String name, Role role, UUID siteId) {
     }
 
     public boolean canManage() {
-        return role == Role.ADMIN;
+        return role == Role.ADMIN || role == Role.DIRECTEUR;
     }
 
     public UUID siteFilter(UUID requested) {

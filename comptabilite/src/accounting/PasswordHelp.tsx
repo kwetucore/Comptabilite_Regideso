@@ -86,7 +86,7 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
     <button
       type="button"
       onClick={onBack}
-      className="block w-full text-center text-[0.82rem] text-ink-400 hover:text-navy-900"
+      className="block w-full text-center text-[0.82rem] text-ink-400 hover:text-navy-900 dark:hover:text-neutral-100"
     >
       {t.session.forgotBack}
     </button>

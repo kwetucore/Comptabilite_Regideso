@@ -271,7 +271,7 @@ export function Approvals() {
               value={form.detail}
               onChange={(event) => setForm({ ...form, detail: event.target.value })}
               rows={4}
-              className="w-full rounded-md border border-line bg-white px-3 py-2 text-[0.88rem] text-ink-900 outline-none focus-visible:border-water-600"
+              className="w-full rounded-md border border-line bg-white px-3 py-2 text-[0.88rem] text-ink-900 outline-none focus-visible:border-water-600 dark:bg-neutral-900 dark:text-neutral-100 dark:border-neutral-700"
             />
           </Field>
         </form>
@@ -414,7 +414,7 @@ export function Messages() {
       {failure && <Alert tone="danger">{failure}</Alert>}
 
       <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <section className="flex flex-col overflow-hidden rounded-lg border border-line bg-white lg:h-[600px]">
+        <section className="flex flex-col overflow-hidden rounded-lg border border-line bg-white dark:bg-neutral-900 dark:border-neutral-800 lg:h-[600px]">
           <div className="border-b border-line px-4 py-3">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="text-[0.95rem] font-semibold text-ink-900">{t.collab.contacts}</h2>
@@ -470,7 +470,7 @@ export function Messages() {
                     className={`flex w-full gap-2.5 border-l-2 px-3.5 py-2.5 text-left transition-colors ${
                       current
                         ? "border-water-600 bg-water-50/60"
-                        : "border-transparent hover:bg-[#F7F9FC]"
+                        : "border-transparent hover:bg-[#F7F9FC] dark:bg-neutral-800"
                     }`}
                   >
                     <span
@@ -528,10 +528,10 @@ export function Messages() {
           </ul>
         </section>
 
-        <section className="flex flex-col overflow-hidden rounded-lg border border-line bg-white lg:h-[600px]">
+        <section className="flex flex-col overflow-hidden rounded-lg border border-line bg-white dark:bg-neutral-900 dark:border-neutral-800 lg:h-[600px]">
           {active ? (
             <>
-              <header className="flex items-center gap-3 border-b border-line bg-[#FAFBFD] px-4 py-3">
+              <header className="flex items-center gap-3 border-b border-line bg-[#FAFBFD] px-4 py-3 dark:bg-neutral-800 dark:border-neutral-800">
                 <span
                   aria-hidden="true"
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-water-50 text-[0.72rem] font-semibold text-water-600 ring-1 ring-water-100"
@@ -549,7 +549,7 @@ export function Messages() {
                 </div>
               </header>
 
-              <div className="flex-1 space-y-2 overflow-y-auto bg-[#FBFCFE] px-4 py-4">
+              <div className="flex-1 space-y-2 overflow-y-auto bg-[#FBFCFE] dark:bg-neutral-900 px-4 py-4 dark:bg-neutral-900">
                 {thread.length === 0 && (
                   <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
                     <svg
@@ -576,7 +576,7 @@ export function Messages() {
                       className={`max-w-[78%] rounded-lg border px-3 py-2 text-[0.86rem] ${
                         message.mine
                           ? "rounded-br-sm border-water-100 bg-water-50 text-ink-900"
-                          : "rounded-bl-sm border-line bg-white text-ink-900"
+                          : "rounded-bl-sm border-line bg-white text-ink-900 dark:bg-neutral-800 dark:text-neutral-100"
                       }`}
                     >
                       <p className="whitespace-pre-wrap break-words">{message.body}</p>
@@ -594,7 +594,7 @@ export function Messages() {
                 <div ref={bottom} />
               </div>
 
-              <form onSubmit={send} className="border-t border-line bg-white px-3 py-2.5">
+              <form onSubmit={send} className="border-t border-line bg-white px-3 py-2.5 dark:bg-neutral-900 dark:border-neutral-800">
                 <div className="flex items-end gap-2">
                   <textarea
                     value={draft}
@@ -609,7 +609,7 @@ export function Messages() {
                     aria-label={t.collab.writeMessage}
                     rows={1}
                     disabled={!activeId}
-                    className="max-h-32 min-h-[42px] flex-1 resize-none rounded-md border border-line bg-white px-3 py-2.5 text-[0.86rem] leading-snug outline-none transition placeholder:text-ink-400 focus-visible:border-water-600"
+                    className="max-h-32 min-h-[42px] flex-1 resize-none rounded-md border border-line bg-white px-3 py-2.5 text-[0.86rem] leading-snug outline-none transition placeholder:text-ink-400 focus-visible:border-water-600 dark:bg-neutral-900 dark:text-neutral-100 dark:border-neutral-700"
                   />
                   <Button type="submit" loading={busy} disabled={!draft.trim()} className="h-[42px] shrink-0">
                     <svg
@@ -750,7 +750,7 @@ function dayKey(value: string | Date): string {
   ).padStart(2, "0")}`;
 }
 
-export function NotificationBell() {
+export function NotificationBell({ onNavigate }: { onNavigate?: (tab: string) => void } = {}) {
   const { t, lang } = useAppI18n();
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
@@ -925,7 +925,13 @@ export function NotificationBell() {
                     return (
                       <li
                         key={item.id}
-                        className={`relative flex gap-3 px-5 py-3 ${
+                        onClick={() => {
+                          const target =
+                            note.kind === "message" ? "messages" : "approvals";
+                          onNavigate?.(target);
+                          setOpen(false);
+                        }}
+                        className={`relative flex cursor-pointer gap-3 px-5 py-3 hover:bg-sand-50 ${
                           item.read ? "" : "bg-water-50/40"
                         }`}
                       >

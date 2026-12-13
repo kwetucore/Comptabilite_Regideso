@@ -6,7 +6,7 @@
 
 export const fr = {
   meta: {
-    title: "REGIDESO NK — Distribution et facturation de l’eau, Nord-Kivu",
+    title: "REGIDESO NK Distribution et facturation de l’eau, Nord-Kivu",
     description:
       "REGIDESO NK, régie de distribution d’eau à Goma : relevé du compteur, facturation au m³ et paiement au guichet dans nos sites de service.",
   },
@@ -97,6 +97,20 @@ export const fr = {
       name: "Karisimbi",
       code: "KAR",
       address: "Quartier Karisimbi, Ndosho",
+      hours: "7h30 – 15h30",
+      note: "",
+    },
+    {
+      name: "Ndosho",
+      code: "NDO",
+      address: "Quartier Ndosho, Goma",
+      hours: "7h30 – 15h30",
+      note: "",
+    },
+    {
+      name: "Clients spéciaux",
+      code: "CSP",
+      address: "Bureau central, Goma",
       hours: "7h30 – 15h30",
       note: "",
     },

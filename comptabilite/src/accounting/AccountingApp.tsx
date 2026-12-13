@@ -4,6 +4,8 @@ import { useAppI18n } from "../app/i18n";
 import { useSession } from "../app/session";
 import PasswordGate from "../app/pages/PasswordGate";
 import { Button, Modal } from "../app/ui";
+import { ToastProvider } from "../app/toast";
+import { ConfirmProvider } from "../app/confirm";
 import BrandMark from "../components/BrandMark";
 import Accounting from "./pages/Accounting";
 import { NotificationBell } from "./pages/Collaboration";
@@ -16,6 +18,7 @@ import { ResetPassword } from "./PasswordHelp";
 /** Rôles autorisés par l'API comptable (cf. AccountingController). */
 const ACCOUNTING_ROLES = [
   "ADMIN",
+  "DIRECTEUR",
   "CHEF_SITE",
   "CHEF_RECETTES",
   "FINANCE",
@@ -31,6 +34,25 @@ export default function AccountingApp() {
   const { status, user, logout, idleWarning, keepWorking } = useSession();
   const [busy, setBusy] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [dark, setDark] = useState(() => {
+    try {
+      return window.localStorage.getItem("regideso.theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    const root = document.documentElement;
+    if (dark) root.classList.add("dark");
+    else root.classList.remove("dark");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute("content", dark ? "#0a0a0a" : "#0B2E4F");
+    try {
+      window.localStorage.setItem("regideso.theme", dark ? "dark" : "light");
+    } catch {
+      /* ignore */
+    }
+  }, [dark]);
   const accountRef = useRef<HTMLDivElement>(null);
   const [jump, setJump] = useState<{ tab: string; q: string; nonce: number } | null>(null);
   /** Facture ou reçu ouvert en lecture seule depuis la recherche globale. */
@@ -41,7 +63,7 @@ export default function AccountingApp() {
 
   useEffect(() => {
     document.title =
-      lang === "en" ? "REGIDESO NK — Accounting" : "REGIDESO NK — Comptabilité";
+      lang === "en" ? "REGIDESO NK Accounting" : "REGIDESO NK Comptabilité";
   }, [lang]);
 
   // Menu du compte : fermeture au clic extérieur et à Échap.
@@ -90,7 +112,7 @@ export default function AccountingApp() {
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-sand-50 text-[0.88rem] text-ink-400">
+      <div className="flex min-h-screen items-center justify-center bg-sand-50 text-[0.88rem] text-ink-400 dark:bg-black dark:text-neutral-400">
         {t.common.loading}
       </div>
     );
@@ -106,7 +128,7 @@ export default function AccountingApp() {
 
   if (!ACCOUNTING_ROLES.includes(user.role)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-sand-50 px-5 py-12">
+      <div className="flex min-h-screen items-center justify-center bg-sand-50 px-5 py-12 dark:bg-black">
         <div className="w-full max-w-[440px] overflow-hidden rounded-lg border border-line bg-white">
           <div className="border-b border-line bg-[#FAFBFD] px-6 py-5 text-center">
             <div className="mb-3 flex items-center justify-center gap-2.5">
@@ -129,16 +151,24 @@ export default function AccountingApp() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-sand-50">
-      <header className="sticky top-0 z-30 border-b border-line bg-white">
+    <ToastProvider>
+      <ConfirmProvider>
+        <div className="flex min-h-screen flex-col bg-sand-50 dark:bg-black">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand-600 focus:px-3 focus:py-2 focus:text-white"
+      >
+        Aller au contenu
+      </a>
+      <header className="sticky top-0 z-30 border-b border-line bg-white dark:bg-neutral-900 dark:border-neutral-800">
         <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 px-4 sm:gap-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <BrandMark size="sm" on="light" />
             <div className="min-w-0 leading-none">
-              <p className="truncate text-[0.88rem] font-semibold tracking-[-0.01em] text-ink-900">
+              <p className="truncate text-[0.88rem] font-semibold tracking-[-0.01em] text-ink-900 dark:text-white">
                 REGIDESO NK
               </p>
-              <p className="mt-1 truncate text-[0.64rem] font-semibold tracking-[0.14em] uppercase text-ink-400">
+              <p className="mt-1 truncate text-[0.64rem] font-semibold tracking-[0.14em] uppercase text-ink-400 dark:text-white/60">
                 {t.accounting.title}
               </p>
             </div>
@@ -150,7 +180,7 @@ export default function AccountingApp() {
             <div
               role="group"
               aria-label={lang === "en" ? "Language" : "Langue"}
-              className="flex shrink-0 items-center gap-0.5 rounded-md border border-line bg-sand-50 p-0.5"
+              className="flex shrink-0 items-center gap-0.5 rounded-md border border-line bg-sand-50 p-0.5 dark:border-white/15 dark:bg-white/10"
             >
               {(["fr", "en"] as const).map((code) => (
                 <button
@@ -162,7 +192,7 @@ export default function AccountingApp() {
                   className={`rounded px-2 py-0.5 text-[0.68rem] font-semibold uppercase transition ${
                     lang === code
                       ? "bg-brand-600 text-white shadow-sm"
-                      : "text-ink-400 hover:text-ink-900"
+                      : "text-ink-400 hover:text-ink-900 dark:text-white/70 dark:hover:text-white"
                   }`}
                 >
                   {code.toUpperCase()}
@@ -171,14 +201,33 @@ export default function AccountingApp() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
-              <NotificationBell />
+              <button
+                type="button"
+                onClick={() => setDark((value) => !value)}
+                title={dark ? "Mode clair" : "Mode sombre"}
+                aria-label={dark ? "Mode clair" : "Mode sombre"}
+                aria-pressed={dark}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-ink-600 transition hover:bg-sand-50 hover:text-ink-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+              >
+                {dark ? (
+                  <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                  </svg>
+                )}
+              </button>
+              <NotificationBell onNavigate={(tab) => setJump({ tab, q: "", nonce: Date.now() })} />
 
               <button
                 type="button"
                 onClick={() => setJump({ tab: "messages", q: "", nonce: Date.now() })}
                 title={t.collab.messages}
                 aria-label={t.collab.messages}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-ink-600 transition hover:bg-sand-50 hover:text-ink-900"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-ink-600 transition hover:bg-sand-50 hover:text-ink-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -203,18 +252,18 @@ export default function AccountingApp() {
                 aria-expanded={accountOpen}
                 className={`flex items-center gap-2 rounded-md border py-1 pr-2 pl-1 transition ${
                   accountOpen
-                    ? "border-line bg-sand-50"
-                    : "border-transparent hover:border-line hover:bg-sand-50"
+                    ? "border-line bg-sand-50 dark:border-white/15 dark:bg-white/10"
+                    : "border-transparent hover:border-line hover:bg-sand-50 dark:hover:border-white/15 dark:hover:bg-white/10"
                 }`}
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-[0.72rem] font-semibold text-white ring-2 ring-white">
                   {initials(user.fullName)}
                 </span>
                 <span className="hidden min-w-0 text-left leading-tight sm:block">
-                  <span className="block max-w-[150px] truncate text-[0.79rem] font-semibold whitespace-nowrap text-ink-900">
+                  <span className="block max-w-[150px] truncate text-[0.79rem] font-semibold whitespace-nowrap text-ink-900 dark:text-white">
                     {user.fullName}
                   </span>
-                  <span className="block max-w-[150px] truncate text-[0.68rem] whitespace-nowrap text-ink-400">
+                  <span className="block max-w-[150px] truncate text-[0.68rem] whitespace-nowrap text-ink-400 dark:text-white/60">
                     {t.roles[user.role]}
                   </span>
                 </span>
@@ -238,9 +287,9 @@ export default function AccountingApp() {
                 <div
                   role="menu"
                   aria-label={user.fullName}
-                  className="absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-lg border border-line bg-white shadow-[0_18px_40px_-18px_rgba(15,35,60,0.35)]"
+                  className="absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-lg border border-line bg-white shadow-[0_18px_40px_-18px_rgba(15,35,60,0.35)] dark:bg-neutral-900"
                 >
-                  <div className="border-b border-line bg-[#FAFBFD] px-4 py-3">
+                  <div className="border-b border-line bg-[#FAFBFD] px-4 py-3 dark:bg-neutral-900/60">
                     <p className="truncate text-[0.85rem] font-semibold text-ink-900">
                       {user.fullName}
                     </p>
@@ -254,7 +303,7 @@ export default function AccountingApp() {
                     role="menuitem"
                     onClick={() => void onLogout()}
                     disabled={busy}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-[0.82rem] font-medium text-ink-700 transition hover:bg-sand-50 hover:text-ink-900 disabled:opacity-55"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-[0.82rem] font-medium text-ink-700 transition hover:bg-sand-50 hover:text-ink-900 disabled:opacity-55 dark:text-neutral-200 dark:hover:bg-neutral-700"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -278,7 +327,7 @@ export default function AccountingApp() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Accounting jump={jump} />
       </main>
 
@@ -293,12 +342,13 @@ export default function AccountingApp() {
         <p className="text-[0.88rem] text-ink-600">{t.session.idleText}</p>
       </Modal>
 
-      <footer className="border-t border-line bg-white px-4 py-3 text-[0.72rem] text-ink-400 sm:px-6 lg:pl-[calc(var(--rail-w)+24px)]">
+      <footer className="border-t border-line bg-white px-4 py-3 text-[0.72rem] text-ink-400 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-400 sm:px-6 lg:pl-[calc(var(--rail-w)+24px)]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2">
           <span>REGIDESO NK · {t.accounting.title}</span>
-          <span className="code-id">{t.accounting.fiscalStandard}</span>
         </div>
       </footer>
-    </div>
+        </div>
+      </ConfirmProvider>
+    </ToastProvider>
   );
 }

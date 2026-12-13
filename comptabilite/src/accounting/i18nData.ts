@@ -89,10 +89,12 @@ export function notificationText(text: string, lang: Lang): string {
 const SITES_EN: Record<string, string> = {
   AER: "Airport",
   BCE: "Head office",
+  CSP: "Special clients",
   GOM: "Goma",
   KAR: "Karisimbi",
   KAT: "Katindo",
   KES: "Keshero",
+  NDO: "Ndosho",
 };
 
 export function siteLabel(code: string | null | undefined, fallback: string, lang: Lang): string {

@@ -15,8 +15,8 @@ const BOX: Record<NonNullable<Props["size"]>, string> = {
  * se fonde dans l'en-tête blanc. Sur marine, la pastille blanche reste nécessaire.
  */
 const PLATE: Record<NonNullable<Props["on"]>, string> = {
-  light: "",
-  dark: "rounded-[10px] bg-white ring-1 ring-white/20 shadow-[0_1px_3px_rgba(6,25,43,0.3)]",
+  light: "dark:rounded-[10px] dark:bg-white dark:ring-1 dark:ring-white/20 dark:shadow-[0_1px_3px_rgba(6,25,43,0.3)]",
+  dark: "rounded-[10px] bg-white ring-1 ring-white/20 shadow-[0_1px_3px_rgba(6,25,43,0.3)] dark:rounded-[10px] dark:bg-white dark:ring-1 dark:ring-white/20 dark:shadow-[0_1px_3px_rgba(6,25,43,0.3)]",
 };
 
 /** Pictogramme REGIDESO seul (sans mot-symbole), posé sur une pastille blanche. */

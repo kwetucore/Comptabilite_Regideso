@@ -17,13 +17,14 @@ type Contexte = {
 
 const LanguageContext = createContext<Contexte | null>(null);
 
-/** Langue initiale : préférence enregistrée, sinon français. */
+/** Langue initiale : toujours le français à l'ouverture / au rafraîchissement. */
 function langueInitiale(): Lang {
+  // On force le français à chaque chargement, quelle que soit la préférence
+  // précédemment enregistrée, pour que l'interface s'ouvre toujours en français.
   try {
-    const stored = window.localStorage.getItem(CLE_LANGUE);
-    if (stored === "fr" || stored === "en") return stored;
+    window.localStorage.setItem(CLE_LANGUE, "fr");
   } catch {
-    // Stockage indisponible (navigation privée) : on reste en français.
+    // Stockage indisponible : sans effet.
   }
   return "fr";
 }

@@ -21,6 +21,7 @@ export const appFr = {
 
   roles: {
     ADMIN: "Administrateur",
+    DIRECTEUR: "Directeur",
     CAISSIER: "Caissier",
     CHEF_SITE: "Chef de site",
     CHEF_RECETTES: "Chef des recettes",
@@ -69,6 +70,7 @@ export const appFr = {
     confirm: "Confirmer",
     save: "Enregistrer",
     close: "Fermer",
+    download: "Télécharger",
     active: "Actif",
     all: "Tous",
     allSites: "Tous les sites",
@@ -670,6 +672,7 @@ export const appFr = {
     newExpense: "Nouvelle dépense",
     editExpense: "Modifier la dépense",
     expenseCategory: "Nature de charge",
+    newExpenseCategory: "Nouvelle catégorie",
     allCategories: "Toutes les natures",
     supplier: "Fournisseur",
     amountHt: "Montant HT",
@@ -721,6 +724,7 @@ export const appFr = {
     entrySaved: "Écriture enregistrée.",
     entryDeleted: "Écriture supprimée.",
     entryDeleteConfirm: "Supprimer cette écriture diverse ? Ses lignes seront également supprimées.",
+    entryUnbalanced: "L'écriture n'est pas équilibrée : débits et crédits doivent être égaux.",
     expenseCategories: {
       PRODUITS: "Produits de traitement",
       ENERGIE: "Électricité et carburant",

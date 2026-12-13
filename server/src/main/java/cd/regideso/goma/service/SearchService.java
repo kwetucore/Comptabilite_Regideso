@@ -34,7 +34,7 @@ public class SearchService {
 
     public List<SearchHit> search(Actor actor, String query, Integer limit) {
         Role role = actor.role();
-        if (role != Role.ADMIN && role != Role.FINANCE && role != Role.COORDINATEUR_FINANCE
+        if (role != Role.ADMIN && role != Role.DIRECTEUR && role != Role.FINANCE && role != Role.COORDINATEUR_FINANCE
                 && role != Role.CHEF_RECETTES && role != Role.CHEF_SITE) {
             throw ApiException.forbidden("auth.forbidden");
         }

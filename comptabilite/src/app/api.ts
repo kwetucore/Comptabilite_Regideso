@@ -73,6 +73,7 @@ export type SessionUser = {
   email: string | null;
   role:
     | "ADMIN"
+    | "DIRECTEUR"
     | "CAISSIER"
     | "CHEF_SITE"
     | "CHEF_RECETTES"

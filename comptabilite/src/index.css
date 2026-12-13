@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Mode sombre activé via la classe .dark sur <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Titres en serif éditorial (comme les pages institutionnelles),
@@ -46,8 +49,24 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     /* Largeur du rail latéral (mis à jour par la page Comptabilité). */
     --rail-w: 248px;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    /* Thème sombre : noir pur avec texte gris clair pour une meilleure lisibilité. */
+    --color-sand-50: #000000;
+    --color-sand-100: #0a0a0a;
+    --color-line: #262626;
+    --color-ink-900: #ffffff;
+    --color-ink-800: #f0f0f0;
+    --color-ink-600: #c4c4c4;
+    --color-ink-400: #9a9a9a;
+    --color-water-50: #0a0f1f;
+    --color-water-100: #1e3a6e;
+    --color-danger-50: #2a1412;
   }
 
   html {
@@ -59,6 +78,7 @@
   body {
     background-color: var(--color-sand-50);
     color: var(--color-ink-800);
+    transition: background-color 0.2s ease, color 0.2s ease;
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.55;
@@ -157,6 +177,11 @@
   }
 }
 
+@page {
+  size: A4 portrait;
+  margin: 1.5cm;
+}
+
 /* Impression d'un reçu : seul le document est envoyé à l'imprimante. */
 @media print {
   body * {
@@ -164,15 +189,132 @@
   }
 
   #receipt,
-  #receipt * {
+  #receipt *,
+  #report,
+  #report * {
     visibility: visible;
   }
 
-  #receipt {
+  #receipt,
+  #report {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
-    padding: 24px;
+    padding: 1.5cm;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #000;
+  }
+}
+
+/* Rapport professionnel : masqué à l'écran, visible uniquement à l'impression. */
+.report-print {
+  display: none;
+}
+
+@media print {
+  .report-print {
+    display: block;
+  }
+
+  .report-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #000000;
+    margin-bottom: 18px;
+  }
+
+  .report-logo img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .report-company-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #000000;
+    margin: 0;
+  }
+
+  .report-company-sub {
+    font-size: 10px;
+    color: #000000;
+    margin: 2px 0 0;
+  }
+
+  .report-title-block {
+    margin-bottom: 14px;
+  }
+
+  .report-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    margin: 0 0 2px;
+  }
+
+  .report-subtitle {
+    font-size: 11px;
+    color: #000000;
+    margin: 0;
+  }
+
+  .report-meta {
+    padding: 4px 0;
+    margin-bottom: 12px;
+  }
+
+  .report-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px 16px;
+  }
+
+  .report-meta-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .report-meta-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #000000;
+  }
+
+  .report-meta-value {
+    font-size: 11px;
+    font-weight: 600;
+    color: #000000;
+  }
+
+  .report-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+
+  .report-body th {
+    color: #000000;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 6px 8px;
+    text-align: left;
+    border: 1px solid #000000;
+  }
+
+  .report-body td {
+    padding: 5px 8px;
+    color: #000000;
+    border: 1px solid #000000;
+  }
+
+  .report-foot {
+    display: none;
   }
 }

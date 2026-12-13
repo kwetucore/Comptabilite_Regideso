@@ -12,21 +12,21 @@ import { useAppI18n } from "./i18n";
 export type Tone = "neutral" | "water" | "navy" | "danger" | "success" | "warning";
 
 const TONES: Record<Tone, string> = {
-  neutral: "bg-sand-50 text-ink-600 border-line",
-  water: "bg-water-50 text-water-600 border-water-100",
-  navy: "bg-navy-900 text-white border-navy-900",
-  danger: "bg-danger-50 text-danger-600 border-red-200/80",
-  success: "bg-emerald-50/90 text-emerald-800 border-emerald-200/80",
-  warning: "bg-amber-50/90 text-amber-800 border-amber-200/80",
+  neutral: "bg-sand-50 text-ink-600 border-line dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
+  water: "bg-water-50 text-water-600 border-water-100 dark:bg-water-900/30 dark:text-water-300 dark:border-water-800",
+  navy: "bg-navy-900 text-white border-navy-900 dark:bg-neutral-700 dark:text-neutral-100 dark:border-neutral-600",
+  danger: "bg-danger-50 text-danger-600 border-red-200/80 dark:bg-danger-900/30 dark:text-danger-300 dark:border-danger-800",
+  success: "bg-emerald-50/90 text-emerald-800 border-emerald-200/80 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800",
+  warning: "bg-amber-50/90 text-amber-800 border-amber-200/80 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800",
 };
 
 const STAT_ACCENT: Record<Tone, string> = {
-  neutral: "text-ink-900",
-  water: "text-water-600",
-  navy: "text-navy-900",
-  danger: "text-danger-600",
-  success: "text-emerald-800",
-  warning: "text-amber-800",
+  neutral: "text-ink-900 dark:text-neutral-100",
+  water: "text-water-600 dark:text-water-300",
+  navy: "text-navy-900 dark:text-neutral-100",
+  danger: "text-danger-600 dark:text-danger-300",
+  success: "text-emerald-800 dark:text-emerald-300",
+  warning: "text-amber-800 dark:text-amber-300",
 };
 
 const STAT_BAR: Record<Tone, string> = {
@@ -55,18 +55,18 @@ export function Card({
 }) {
   return (
     <section
-      className={`overflow-hidden rounded-lg border border-line bg-white ${className}`}
+      className={`overflow-hidden rounded-lg border border-line bg-white dark:bg-neutral-900 dark:border-neutral-800 ${className}`}
     >
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[#FAFBFD] px-5 py-3.5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[#FAFBFD] px-5 py-3.5 dark:bg-neutral-800 dark:border-neutral-800">
           <div className="min-w-0">
             {title && (
-              <h2 className="text-[0.95rem] font-semibold tracking-[-0.01em] text-ink-900">
+              <h2 className="text-[0.95rem] font-semibold tracking-[-0.01em] text-ink-900 dark:text-neutral-100">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="mt-0.5 text-[0.8rem] leading-snug text-ink-400">{subtitle}</p>
+              <p className="mt-0.5 text-[0.8rem] leading-snug text-ink-400 dark:text-neutral-400">{subtitle}</p>
             )}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -96,8 +96,8 @@ export function Button({
     primary:
       "bg-brand-600 text-white hover:bg-brand-700 border-brand-600 active:translate-y-[0.5px]",
     secondary:
-      "bg-white text-ink-900 hover:bg-sand-50 hover:border-[#C2CCD8] border-line active:translate-y-[0.5px]",
-    ghost: "bg-transparent text-ink-600 hover:bg-sand-100/70 hover:text-ink-900 border-transparent",
+      "bg-white text-ink-900 hover:bg-sand-50 hover:border-[#C2CCD8] border-line active:translate-y-[0.5px] dark:bg-neutral-800 dark:text-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-700",
+    ghost: "bg-transparent text-ink-600 hover:bg-sand-100/70 hover:text-ink-900 border-transparent dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
     danger: "bg-danger-600 text-white hover:bg-danger-600/90 border-danger-600",
   }[variant];
 
@@ -141,8 +141,8 @@ export function IconButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-ink-400 transition hover:border-line hover:bg-sand-50 disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? "hover:text-danger-600" : "hover:text-ink-900"
+      className={`flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-ink-400 transition hover:border-line hover:bg-sand-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800 ${
+        danger ? "hover:text-danger-600 dark:hover:text-danger-400" : "hover:text-ink-900 dark:hover:text-neutral-100"
       }`}
     >
       <svg
@@ -176,7 +176,7 @@ export function Field({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1 block text-[0.75rem] font-semibold tracking-[0.01em] text-ink-600">
+      <span className="mb-1 block text-[0.75rem] font-semibold tracking-[0.01em] text-ink-600 dark:text-neutral-300">
         {label}
       </span>
       {children}
@@ -187,7 +187,7 @@ export function Field({
 }
 
 const CONTROL =
-  "w-full rounded-md border border-line bg-white px-3 py-2 text-[0.86rem] text-ink-900 outline-none transition placeholder:text-ink-400 hover:border-[#C2CCD8] focus:border-navy-700 focus:ring-2 focus:ring-water-100";
+  "w-full rounded-md border border-line bg-white px-3 py-2 text-[0.86rem] text-ink-900 outline-none transition placeholder:text-ink-400 hover:border-[#C2CCD8] focus:border-navy-700 focus:ring-2 focus:ring-water-100 dark:bg-neutral-800 dark:text-neutral-100 dark:border-neutral-700 dark:placeholder:text-neutral-500 dark:hover:border-neutral-600 dark:focus:bg-neutral-800";
 
 export function Input({ className = "", ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${CONTROL} ${className}`} />;
@@ -222,7 +222,7 @@ export function Textarea({ className = "", ...props }: TextareaHTMLAttributes<HT
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center rounded border px-2 py-0.5 text-[0.7rem] font-medium ${TONES[tone]}`}
+      className={`inline-flex items-center whitespace-nowrap rounded border px-2 py-0.5 text-[0.7rem] font-medium ${TONES[tone]}`}
     >
       {children}
     </span>
@@ -230,9 +230,25 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 }
 
 export function Alert({ tone = "danger", children }: { tone?: Tone; children: ReactNode }) {
+  const icon =
+    tone === "success" ? (
+      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </svg>
+    ) : tone === "warning" ? (
+      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 9v4M12 17h.01M10.3 3.8 2.5 17.5A2 2 0 0 0 4.2 20.5h15.6a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z" />
+      </svg>
+    ) : tone === "danger" ? (
+      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16h.01" />
+      </svg>
+    ) : null;
   return (
-    <div role="status" className={`rounded-md border px-3.5 py-2.5 text-[0.83rem] ${TONES[tone]}`}>
-      {children}
+    <div role="status" className={`flex items-start gap-2.5 rounded-md border px-3.5 py-2.5 text-[0.83rem] ${TONES[tone]}`}>
+      {icon}
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -282,15 +298,15 @@ export function Table<T>({
   }
 
   return (
-    <div className="-mx-5 overflow-x-auto">
+          <div className="-mx-5 overflow-x-auto rounded-xl border border-line/70 shadow-sm dark:border-neutral-800">
       <table className={`w-full ${minWidth} border-collapse text-[0.84rem]`}>
-        <thead>
-          <tr className="border-y border-line bg-[#F7F9FB]">
+        <thead className="sticky top-0 z-10">
+          <tr className="border-b-2 border-[#A8B6C8] bg-[#E4EAF3] dark:border-neutral-700 dark:bg-neutral-800">
             {columns.map((column) => (
               <th
                 key={column.header}
                 scope="col"
-                className={`px-5 py-2 text-[0.68rem] font-semibold tracking-[0.07em] uppercase text-ink-600 ${
+                className={`px-5 py-3.5 text-[0.7rem] font-bold tracking-[0.1em] uppercase text-navy-900 dark:text-neutral-100 ${
                   column.align === "right" ? "text-right" : column.align === "center" ? "text-center" : "text-left"
                 }`}
               >
@@ -299,19 +315,21 @@ export function Table<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/65">
-          {rows.map((row) => (
+        <tbody className="divide-y divide-line/60">
+          {rows.map((row, index) => (
             <tr
               key={keyOf(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               className={`transition-colors ${
-                onRowClick ? "cursor-pointer hover:bg-water-50/50" : "hover:bg-[#FAFBFD]"
+                index % 2 === 1 ? "bg-[#F7F9FB] dark:bg-neutral-900/40" : ""
+              } ${
+                onRowClick ? "cursor-pointer hover:bg-water-50/70 dark:hover:bg-neutral-800" : "hover:bg-[#EEF2F7] dark:hover:bg-neutral-800"
               }`}
             >
               {columns.map((column) => (
                 <td
                   key={column.header}
-                  className={`px-5 py-2.5 align-middle ${
+                  className={`px-5 py-3 align-middle ${
                     column.align === "right" ? "text-right tnum" : column.align === "center" ? "text-center" : ""
                   } ${column.className ?? ""}`}
                 >
@@ -322,7 +340,7 @@ export function Table<T>({
           ))}
         </tbody>
         {footer && (
-          <tfoot className="border-t border-line bg-[#F7F9FB] font-medium text-ink-900">
+          <tfoot className="border-t-2 border-[#A8B6C8] bg-[#E4EAF3] font-semibold text-navy-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">
             {footer}
           </tfoot>
         )}
@@ -367,15 +385,15 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full rounded-lg border border-line bg-white shadow-lg ${wide ? "max-w-3xl" : "max-w-lg"}`}
+        className={`w-full rounded-lg border border-line bg-white shadow-lg dark:bg-neutral-900 dark:border-neutral-800 ${wide ? "max-w-3xl" : "max-w-lg"}`}
       >
-        <header className="flex items-center justify-between border-b border-line bg-[#FAFBFD] px-5 py-3.5">
-          <h2 className="text-[0.95rem] font-semibold text-ink-900">{title}</h2>
+        <header className="flex items-center justify-between border-b border-line bg-[#FAFBFD] px-5 py-3.5 dark:bg-neutral-800 dark:border-neutral-800">
+          <h2 className="text-[0.95rem] font-semibold text-ink-900 dark:text-neutral-100">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="rounded p-1.5 text-ink-400 transition hover:bg-sand-100 hover:text-ink-900"
+            className="rounded p-1.5 text-ink-400 transition hover:bg-sand-100 hover:text-ink-900 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -384,7 +402,7 @@ export function Modal({
         </header>
         <div className="px-5 py-4">{children}</div>
         {footer && (
-          <footer className="flex flex-wrap justify-end gap-2 border-t border-line bg-[#FAFBFD] px-5 py-3">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-line bg-[#FAFBFD] px-5 py-3 dark:bg-neutral-800 dark:border-neutral-800">
             {footer}
           </footer>
         )}
@@ -416,7 +434,7 @@ export function StatStrip({ items, cols = 4 }: { items: StatItem[]; cols?: 2 | 3
 
   return (
     <div
-      className={`grid divide-y divide-line overflow-hidden rounded-lg border border-line bg-white sm:divide-y-0 sm:divide-x ${grid}`}
+      className={`grid divide-y divide-neutral-800 overflow-hidden rounded-lg border border-line bg-white dark:bg-neutral-900 dark:border-neutral-800 sm:divide-y-0 sm:divide-x dark:sm:divide-neutral-800 ${grid}`}
     >
       {items.map((item) => {
         const tone = item.tone ?? "neutral";
@@ -426,7 +444,7 @@ export function StatStrip({ items, cols = 4 }: { items: StatItem[]; cols?: 2 | 3
               aria-hidden="true"
               className={`absolute inset-x-0 top-0 h-[2px] ${STAT_BAR[tone]}`}
             />
-            <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold tracking-[0.07em] uppercase text-ink-400">
+            <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold tracking-[0.07em] uppercase text-ink-400 dark:text-neutral-400">
               {item.label}
               {item.onClick && (
                 <svg
@@ -448,7 +466,7 @@ export function StatStrip({ items, cols = 4 }: { items: StatItem[]; cols?: 2 | 3
             >
               {item.value}
             </p>
-            {item.hint && <p className="mt-1 text-[0.74rem] text-ink-400">{item.hint}</p>}
+            {item.hint && <p className="mt-1 text-[0.74rem] text-ink-400 dark:text-neutral-400">{item.hint}</p>}
           </>
         );
 
@@ -466,7 +484,7 @@ export function StatStrip({ items, cols = 4 }: { items: StatItem[]; cols?: 2 | 3
             type="button"
             onClick={item.onClick}
             aria-label={item.actionLabel ?? item.label}
-            className="group relative px-5 py-4 text-left transition-colors hover:bg-[#F7F9FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-water-500"
+            className="group relative px-5 py-4 text-left transition-colors hover:bg-[#F7F9FC] dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-water-500"
           >
             {content}
           </button>
@@ -478,13 +496,13 @@ export function StatStrip({ items, cols = 4 }: { items: StatItem[]; cols?: 2 | 3
 
 export function Stat({ label, value, hint, tone = "neutral" }: StatItem) {
   return (
-    <div className="relative overflow-hidden rounded-lg border border-line bg-white px-5 py-3.5">
+    <div className="relative overflow-hidden rounded-lg border border-line bg-white px-5 py-3.5 dark:bg-neutral-900 dark:border-neutral-800">
       <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[3px] ${STAT_BAR[tone]}`} />
-      <p className="text-[0.7rem] font-semibold tracking-[0.07em] uppercase text-ink-400">{label}</p>
+      <p className="text-[0.7rem] font-semibold tracking-[0.07em] uppercase text-ink-400 dark:text-neutral-400">{label}</p>
       <p className={`mt-1.5 text-[1.38rem] font-semibold tnum tracking-[-0.015em] ${STAT_ACCENT[tone]}`}>
         {value}
       </p>
-      {hint && <p className="mt-0.5 text-[0.74rem] text-ink-400">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[0.74rem] text-ink-400 dark:text-neutral-400">{hint}</p>}
     </div>
   );
 }
@@ -504,11 +522,11 @@ export function PageTitle({
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[1.45rem] font-semibold tracking-[-0.012em] text-ink-900">{title}</h1>
+          <h1 className="text-[1.45rem] font-semibold tracking-[-0.012em] text-ink-900 dark:text-neutral-100">{title}</h1>
           {meta}
         </div>
         {subtitle && (
-          <p className="mt-1 max-w-[68ch] font-display text-[0.88rem] leading-relaxed text-ink-600">
+          <p className="mt-1 max-w-[68ch] font-display text-[0.88rem] leading-relaxed text-ink-600 dark:text-neutral-300">
             {subtitle}
           </p>
         )}

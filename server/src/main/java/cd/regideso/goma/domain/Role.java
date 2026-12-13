@@ -2,6 +2,7 @@ package cd.regideso.goma.domain;
 
 public enum Role {
     ADMIN,
+    DIRECTEUR,
     CAISSIER,
     CHEF_SITE,
     CHEF_RECETTES,
@@ -14,12 +15,12 @@ public enum Role {
 
     /** Rôles habilités à encaisser au guichet. */
     public boolean canCollect() {
-        return this == ADMIN || this == CAISSIER || this == CHEF_SITE || this == CHEF_RECETTES;
+        return this == ADMIN || this == DIRECTEUR || this == CAISSIER || this == CHEF_SITE || this == CHEF_RECETTES;
     }
 
     /** Rôles habilités à émettre des factures. */
     public boolean canBill() {
-        return this == ADMIN || this == CHEF_SITE || this == CHEF_RECETTES;
+        return this == ADMIN || this == DIRECTEUR || this == CHEF_SITE || this == CHEF_RECETTES;
     }
 
     /**
@@ -33,6 +34,7 @@ public enum Role {
             case CHEF_SITE -> 2;
             case CHEF_RECETTES, FINANCE, COORDINATEUR_FINANCE -> 3;
             case ADMIN -> 4;
+            case DIRECTEUR -> 5;
         };
     }
 }

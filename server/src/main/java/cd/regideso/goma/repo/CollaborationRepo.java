@@ -246,6 +246,7 @@ public class CollaborationRepo {
     }
 
     public List<Dto.NotificationView> notifications(UUID me, int limit) {
+        jdbc.update("delete from app_notification where user_id = ? and created_at < now() - interval '7 days'", me);
         return jdbc.query("""
                 select id, kind, text, created_at, read_at
                 from app_notification where user_id = ?

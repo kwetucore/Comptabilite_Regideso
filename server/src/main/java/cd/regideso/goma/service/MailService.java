@@ -292,7 +292,7 @@ public class MailService {
                 Si vous n'êtes pas à l'origine de cette demande, signalez-le au service
                 informatique sans répondre à ce message.
 
-                REGIDESO NK — Service de facturation de l'eau
+                REGIDESO NK Service de facturation de l'eau
                 """.formatted(value(fullName), username, temporaryPassword, publicUrl, idleMinutes);
     }
 
@@ -318,7 +318,7 @@ public class MailService {
                 seule fois. Si vous n'avez rien demandé, ignorez ce message : votre
                 mot de passe actuel reste valable.
 
-                REGIDESO NK — Service de facturation de l'eau
+                REGIDESO NK Service de facturation de l'eau
                 """.formatted(value(fullName), username, link, code, minutes);
     }
 

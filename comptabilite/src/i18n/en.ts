@@ -7,7 +7,7 @@ import type { Dictionary } from "./fr";
 
 export const en: Dictionary = {
   meta: {
-    title: "REGIDESO NK — Water distribution and billing, North Kivu",
+    title: "REGIDESO NK Water distribution and billing, North Kivu",
     description:
       "REGIDESO NK, water utility in Goma: meter readings, billing per m³ and payment at the counter in our service sites.",
   },
@@ -98,6 +98,20 @@ export const en: Dictionary = {
       name: "Karisimbi",
       code: "KAR",
       address: "Karisimbi district, Ndosho",
+      hours: "7:30 – 15:30",
+      note: "",
+    },
+    {
+      name: "Ndosho",
+      code: "NDO",
+      address: "Ndosho district, Goma",
+      hours: "7:30 – 15:30",
+      note: "",
+    },
+    {
+      name: "Special clients",
+      code: "CSP",
+      address: "Central office, Goma",
       hours: "7:30 – 15:30",
       note: "",
     },

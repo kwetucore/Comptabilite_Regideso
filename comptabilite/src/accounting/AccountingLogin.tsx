@@ -104,8 +104,8 @@ export default function AccountingLogin() {
   }
 
   return (
-    <div className="grid min-h-screen bg-sand-50 lg:grid-cols-[430px_1fr]">
-      <aside className="relative hidden border-r border-brand-700 bg-linear-to-b from-brand-500 via-brand-600 to-brand-700 px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between">
+    <div className="grid h-screen overflow-hidden bg-sand-50 lg:grid-cols-[430px_1fr]">
+      <aside className="relative hidden h-full border-r border-brand-700 bg-linear-to-b from-brand-500 via-brand-600 to-brand-700 px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -128,9 +128,6 @@ export default function AccountingLogin() {
               </span>
             </span>
           </div>
-          <span className="code-id rounded border border-white/20 bg-white/[0.08] px-2 py-0.5 text-[0.66rem] text-white/85">
-            {t.accounting.fiscalStandard}
-          </span>
         </div>
 
         <div className="relative my-auto py-8">
@@ -166,19 +163,19 @@ export default function AccountingLogin() {
         </div>
       </aside>
 
-      <main className="flex min-h-screen flex-col">
-        <div className="flex items-center justify-between gap-3 px-6 pt-6 sm:px-10">
-          <div className="flex items-center gap-3 lg:hidden">
-            <BrandMark size="md" on="light" />
+      <main className="flex h-full flex-col overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-6">
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <BrandMark size="sm" on="light" />
             <span className="leading-tight">
-              <span className="block text-[0.9rem] font-semibold text-ink-900">REGIDESO NK</span>
-              <span className="block text-[0.66rem] tracking-[0.14em] uppercase text-water-600">
+              <span className="block text-[0.85rem] font-semibold text-ink-900 dark:text-white">REGIDESO NK</span>
+              <span className="block text-[0.6rem] tracking-[0.14em] uppercase text-water-600 dark:text-water-400">
                 {t.accounting.title}
               </span>
             </span>
           </div>
 
-          <div className="ml-auto flex items-center gap-0.5 rounded-md border border-line bg-white p-0.5">
+          <div className="ml-auto flex items-center gap-0.5 rounded-md border border-line bg-white p-0.5 dark:border-neutral-700 dark:bg-neutral-800">
             {(["fr", "en"] as const).map((code) => (
               <button
                 key={code}
@@ -187,7 +184,7 @@ export default function AccountingLogin() {
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
                 className={`rounded px-2.5 py-1 text-[0.68rem] font-semibold uppercase transition ${
-                  lang === code ? "bg-brand-600 text-white" : "text-ink-600 hover:bg-sand-50"
+                  lang === code ? "bg-brand-600 text-white" : "text-ink-600 hover:bg-sand-50 dark:text-neutral-300 dark:hover:bg-neutral-700"
                 }`}
               >
                 {code}
@@ -196,13 +193,15 @@ export default function AccountingLogin() {
           </div>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
-          <div className="w-full max-w-[410px] overflow-hidden rounded-lg border border-line bg-white">
-            <div className="border-b border-line bg-[#FAFBFD] px-7 py-5">
-              <p className="eyebrow text-water-600">{t.accounting.title}</p>
-              <h2 className="mt-1.5 text-[1.35rem] font-semibold tracking-[-0.015em] text-ink-900">
-                {t.login.title}
+        <div className="flex flex-1 items-center justify-center px-4 py-6 sm:px-10 sm:py-10">
+          <div className="w-full max-w-[410px] overflow-hidden rounded-xl border border-line bg-white shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="border-b border-line bg-[#FAFBFD] px-5 py-5 text-center dark:border-neutral-800 dark:bg-neutral-800 sm:px-7 sm:py-6">
+              <h2 className="text-[1.5rem] font-bold tracking-[-0.01em] text-water-600">
+                RÉGIE DE DISTRIBUTION D'EAU
               </h2>
+              <p className="mt-1.5 text-[0.85rem] font-medium text-ink-500 dark:text-neutral-400">
+                {t.login.title}
+              </p>
             </div>
 
             <div className="px-7 py-6">
@@ -338,7 +337,7 @@ export default function AccountingLogin() {
                   </div>
                   <a
                     href="/api/auth/google/start?target=accounting"
-                    className="flex w-full items-center justify-center gap-2.5 rounded-md border border-line bg-white px-4 py-2 text-[0.84rem] font-medium text-ink-900 transition hover:bg-sand-50"
+                    className="flex w-full items-center justify-center gap-2.5 rounded-md border border-line bg-white px-4 py-2 text-[0.84rem] font-medium text-ink-900 transition hover:bg-sand-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
                   >
                     <GoogleMark />
                     {t.login.google}
@@ -357,7 +356,7 @@ export default function AccountingLogin() {
               </div>
             </div>
 
-            <div className="border-t border-line bg-[#FAFBFD] px-7 py-3.5 text-[0.74rem] leading-relaxed text-ink-400">
+            <div className="border-t border-line bg-[#FAFBFD] px-7 py-3.5 text-[0.74rem] leading-relaxed text-ink-400 dark:border-neutral-800 dark:bg-neutral-800 dark:text-neutral-400">
               {t.accounting.noAccess}
             </div>
           </div>

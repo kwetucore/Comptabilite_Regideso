@@ -344,7 +344,7 @@ export function GlobalSearch({ onOpen }: Props) {
         aria-activedescendant={open && flat[active] ? `search-hit-${flat[active].kind}-${flat[active].id}` : undefined}
         autoComplete="off"
         spellCheck={false}
-        className="w-full rounded-md border border-line bg-sand-50/70 py-1.5 pl-8 pr-16 text-[0.82rem] text-ink-900 outline-none transition placeholder:text-ink-400 hover:border-[#C2CCD8] focus:border-navy-700 focus:bg-white focus:ring-2 focus:ring-water-100 [&::-webkit-search-cancel-button]:hidden"
+                 className="w-full rounded-md border border-line bg-sand-50/70 py-1.5 pl-8 pr-16 text-[0.82rem] text-ink-900 outline-none transition placeholder:text-ink-400 hover:border-[#C2CCD8] focus:border-navy-700 focus:bg-white focus:ring-2 focus:ring-water-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:placeholder:text-white/50 dark:hover:border-white/30 dark:focus:border-white/40 dark:focus:bg-white/15 dark:focus:ring-white/20 [&::-webkit-search-cancel-button]:hidden"
       />
       {q ? (
         <button
@@ -362,7 +362,7 @@ export function GlobalSearch({ onOpen }: Props) {
           </svg>
         </button>
       ) : (
-        <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-line bg-white px-1.5 py-0.5 text-[0.62rem] font-medium text-ink-400 lg:block">
+                 <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-line bg-white px-1.5 py-0.5 text-[0.62rem] font-medium text-ink-400 dark:border-white/20 dark:bg-white/10 dark:text-white/70 lg:block">
           {t.search.shortcut}
         </kbd>
       )}

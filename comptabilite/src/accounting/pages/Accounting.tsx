@@ -36,8 +36,10 @@ import type {
 import { errorText } from "../../app/errors";
 import { currentPeriod, date, dateTime, money, number, period as periodLabel, today } from "../../app/format";
 import { useAppI18n } from "../../app/i18n";
+import { appFr } from "../../i18n/appFr";
 import { useSession } from "../../app/session";
 import { Alert, Badge, Button, Card, Field, IconButton, Input, Modal, PageTitle, Select, StatStrip, Table, type Tone } from "../../app/ui";
+import { Report, printReport, downloadReportAsWord } from "../../app/report";
 import { accountLabel, chargeLabel, entryLabel, siteLabel } from "../i18nData";
 import Audit from "./Audit";
 import Users from "./Users";
@@ -352,10 +354,13 @@ export default function Accounting({
   jump?: { tab: string; q: string; nonce: number } | null;
 }) {
   const { t, lang } = useAppI18n();
-  const { user } = useSession();
+  const { user, logout } = useSession();
   const initial = currentPeriod();
   const canEdit = user
     ? ["ADMIN", "FINANCE", "COORDINATEUR_FINANCE", "CHEF_RECETTES"].includes(user.role)
+    : false;
+  const canManageExpenseCategories = user
+    ? ["ADMIN", "DIRECTEUR", "COORDINATEUR_FINANCE"].includes(user.role)
     : false;
 
   const [tab, setTab] = useState<Tab>("overview");
@@ -449,6 +454,7 @@ export default function Accounting({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState<{ message: string; onConfirm: () => void | Promise<void> } | null>(null);
   const [usdOpen, setUsdOpen] = useState(false);
   const [usdRate, setUsdRate] = useState(() => {
     const stored = Number(window.localStorage.getItem("regideso.usdRate"));
@@ -491,6 +497,7 @@ export default function Accounting({
 
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [expenseEditingId, setExpenseEditingId] = useState<string | null>(null);
+  const [newExpenseCategory, setNewExpenseCategory] = useState("");
   const [expenseForm, setExpenseForm] = useState({
     date: today(),
     accountCode: "6050",
@@ -634,19 +641,24 @@ export default function Accounting({
     void load();
   }, [load]);
 
-  const runPenalties = async () => {
-    if (!window.confirm(t.accounting.penaltyHint)) return;
-    setBusy(true);
-    setError("");
-    try {
-      const result = await api.accounting.runPenalties({ year, month, siteId: siteId || undefined });
-      setNotice(`${result.applied} ${t.accounting.penaltiesRun} ${money(result.total, lang)}`);
-      await load();
-    } catch (failure) {
-      setError(errorText(failure, t));
-    } finally {
-      setBusy(false);
-    }
+  const runPenalties = () => {
+    setConfirmDialog({
+      message: t.accounting.penaltyHint,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        setBusy(true);
+        setError("");
+        try {
+          const result = await api.accounting.runPenalties({ year, month, siteId: siteId || undefined });
+          setNotice(`${result.applied} ${t.accounting.penaltiesRun} ${money(result.total, lang)}`);
+          await load();
+        } catch (failure) {
+          setError(errorText(failure, t));
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
   };
 
   const savePenalty = async (event: React.FormEvent) => {
@@ -663,18 +675,23 @@ export default function Accounting({
     }
   };
 
-  const closePeriod = async () => {
-    if (!window.confirm(t.accounting.closeConfirm)) return;
-    setBusy(true);
-    setError("");
-    try {
-      setPeriods(await api.accounting.closePeriod({ year, month, note: null }));
-      setNotice(t.accounting.closed);
-    } catch (failure) {
-      setError(errorText(failure, t));
-    } finally {
-      setBusy(false);
-    }
+  const closePeriod = () => {
+    setConfirmDialog({
+      message: t.accounting.closeConfirm,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        setBusy(true);
+        setError("");
+        try {
+          setPeriods(await api.accounting.closePeriod({ year, month, note: null }));
+          setNotice(t.accounting.closed);
+        } catch (failure) {
+          setError(errorText(failure, t));
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
   };
 
   const saveDeposit = async (event: React.FormEvent) => {
@@ -790,6 +807,7 @@ export default function Accounting({
 
   const resetExpenseForm = () => {
     setExpenseEditingId(null);
+    setNewExpenseCategory("");
     setExpenseForm({
       date: today(),
       accountCode: "6050",
@@ -811,12 +829,14 @@ export default function Accounting({
 
   const openEditExpense = (row: ExpenseView) => {
     setExpenseEditingId(row.id);
+    const isCustom = !EXPENSE_CATEGORIES.includes(row.category as (typeof EXPENSE_CATEGORIES)[number]);
+    setNewExpenseCategory(isCustom ? row.category : "");
     setExpenseForm({
       date: row.businessDate,
       accountCode: row.accountCode,
       label: row.label,
       supplier: row.supplier ?? "",
-      category: row.category,
+      category: isCustom ? "__new__" : row.category,
       amountHt: String(row.amountHt),
       vatAmount: String(row.vatAmount),
       reference: row.reference ?? "",
@@ -835,7 +855,10 @@ export default function Accounting({
       accountCode: expenseForm.accountCode,
       supplier: expenseForm.supplier.trim() || null,
       label: expenseForm.label,
-      category: expenseForm.category,
+      category:
+        expenseForm.category === "__new__"
+          ? newExpenseCategory.trim() || "AUTRE"
+          : expenseForm.category,
       amountHt: Number(expenseForm.amountHt),
       vatAmount: Number(expenseForm.vatAmount),
       reference: expenseForm.reference.trim() || null,
@@ -858,13 +881,18 @@ export default function Accounting({
     }
   };
 
-  const deleteExpense = async (row: ExpenseView) => {
-    if (!window.confirm(t.accounting.deleteConfirm)) return;
-    try {
-      setExpenses(await api.accounting.deleteExpense(row.id));
-    } catch (failure) {
-      setError(errorText(failure, t));
-    }
+  const deleteExpense = (row: ExpenseView) => {
+    setConfirmDialog({
+      message: t.accounting.deleteConfirm,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          setExpenses(await api.accounting.deleteExpense(row.id));
+        } catch (failure) {
+          setError(errorText(failure, t));
+        }
+      },
+    });
   };
 
   const openNewSupplier = () => {
@@ -917,23 +945,33 @@ export default function Accounting({
     }
   };
 
-  const activateSupplier = async (row: SupplierView) => {
-    if (!window.confirm(t.accounting.supplierActivateConfirm)) return;
-    try {
-      setSuppliers(await api.accounting.activateSupplier(row.id));
-      setNotice(t.accounting.supplierActivated);
-    } catch (failure) {
-      setError(errorText(failure, t));
-    }
+  const activateSupplier = (row: SupplierView) => {
+    setConfirmDialog({
+      message: t.accounting.supplierActivateConfirm,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          setSuppliers(await api.accounting.activateSupplier(row.id));
+          setNotice(t.accounting.supplierActivated);
+        } catch (failure) {
+          setError(errorText(failure, t));
+        }
+      },
+    });
   };
 
-  const deactivateSupplier = async (row: SupplierView) => {
-    if (!window.confirm(t.accounting.supplierDeactivateConfirm)) return;
-    try {
-      setSuppliers(await api.accounting.deactivateSupplier(row.id));
-    } catch (failure) {
-      setError(errorText(failure, t));
-    }
+  const deactivateSupplier = (row: SupplierView) => {
+    setConfirmDialog({
+      message: t.accounting.supplierDeactivateConfirm,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          setSuppliers(await api.accounting.deactivateSupplier(row.id));
+        } catch (failure) {
+          setError(errorText(failure, t));
+        }
+      },
+    });
   };
 
   const openNewInvoice = () => {
@@ -1012,16 +1050,21 @@ export default function Accounting({
     }
   };
 
-  const deleteInvoice = async (row: SupplierInvoiceView) => {
-    if (!window.confirm(t.accounting.supplierInvoiceDeleteConfirm)) return;
-    try {
-      setSupplierInvoices(await api.accounting.deleteSupplierInvoice(row.id));
-      setSuppliers(await api.accounting.suppliers());
-      setSupplierAging(await api.accounting.supplierAging({ asOf }));
-      setNotice(t.accounting.supplierInvoiceDeleted);
-    } catch (failure) {
-      setError(errorText(failure, t));
-    }
+  const deleteInvoice = (row: SupplierInvoiceView) => {
+    setConfirmDialog({
+      message: t.accounting.supplierInvoiceDeleteConfirm,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          setSupplierInvoices(await api.accounting.deleteSupplierInvoice(row.id));
+          setSuppliers(await api.accounting.suppliers());
+          setSupplierAging(await api.accounting.supplierAging({ asOf }));
+          setNotice(t.accounting.supplierInvoiceDeleted);
+        } catch (failure) {
+          setError(errorText(failure, t));
+        }
+      },
+    });
   };
 
   const openPayment = (row: SupplierInvoiceView) => {
@@ -1139,23 +1182,33 @@ export default function Accounting({
     }
   };
 
-  const activateAsset = async (row: AssetView) => {
-    if (!window.confirm(t.accounting.assetActivateConfirm)) return;
-    try {
-      setAssets(await api.accounting.activateAsset(row.id));
-      setNotice(t.accounting.assetReactivated);
-    } catch (failure) {
-      setError(errorText(failure, t));
-    }
+  const activateAsset = (row: AssetView) => {
+    setConfirmDialog({
+      message: t.accounting.assetActivateConfirm,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          setAssets(await api.accounting.activateAsset(row.id));
+          setNotice(t.accounting.assetReactivated);
+        } catch (failure) {
+          setError(errorText(failure, t));
+        }
+      },
+    });
   };
 
-  const deactivateAsset = async (row: AssetView) => {
-    if (!window.confirm(t.accounting.writeOffConfirm)) return;
-    try {
-      setAssets(await api.accounting.deactivateAsset(row.id));
-    } catch (failure) {
-      setError(errorText(failure, t));
-    }
+  const deactivateAsset = (row: AssetView) => {
+    setConfirmDialog({
+      message: t.accounting.writeOffConfirm,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          setAssets(await api.accounting.deactivateAsset(row.id));
+        } catch (failure) {
+          setError(errorText(failure, t));
+        }
+      },
+    });
   };
 
   const saveBudget = async () => {
@@ -1181,25 +1234,29 @@ export default function Accounting({
 
   const saveEntry = async (event: React.FormEvent) => {
     event.preventDefault();
+    const lines = entryLines.filter((line) => line.accountCode && (line.debit || line.credit));
+    const totalDebit = lines.reduce((sum, line) => sum + (Number(line.debit) || 0), 0);
+    const totalCredit = lines.reduce((sum, line) => sum + (Number(line.credit) || 0), 0);
+    if (lines.length === 0 || Math.abs(totalDebit - totalCredit) > 0.005) {
+      setError(t.accounting.entryUnbalanced);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      setEntries(
-        await api.accounting.createEntry({
-          businessDate: entryForm.date,
-          journal: entryForm.journal,
-          document: entryForm.document.trim() || null,
-          label: entryForm.label,
-          lines: entryLines
-            .filter((line) => line.accountCode && (line.debit || line.credit))
-            .map((line) => ({
-              accountCode: line.accountCode,
-              label: line.label.trim() || null,
-              debit: Number(line.debit) || 0,
-              credit: Number(line.credit) || 0,
-            })),
-        }),
-      );
+      await api.accounting.createEntry({
+        businessDate: entryForm.date,
+        journal: entryForm.journal,
+        document: entryForm.document.trim() || null,
+        label: entryForm.label,
+        lines: lines.map((line) => ({
+            accountCode: line.accountCode,
+            label: line.label.trim() || null,
+            debit: Number(line.debit) || 0,
+            credit: Number(line.credit) || 0,
+          })),
+      });
+      setEntries(await api.accounting.entries({ from, to }));
       setEntryOpen(false);
       setEntryForm({ date: today(), journal: "OD", label: "", document: "" });
       setEntryLines([
@@ -1214,15 +1271,20 @@ export default function Accounting({
     }
   };
 
-  const deleteEntry = async (row: ManualEntryView) => {
-    if (!window.confirm(t.accounting.entryDeleteConfirm)) return;
-    try {
-      await api.accounting.deleteEntry(row.id);
-      setEntries((current) => current.filter((item) => item.id !== row.id));
-      setNotice(t.accounting.entryDeleted);
-    } catch (failure) {
-      setError(errorText(failure, t));
-    }
+  const deleteEntry = (row: ManualEntryView) => {
+    setConfirmDialog({
+      message: t.accounting.entryDeleteConfirm,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await api.accounting.deleteEntry(row.id);
+          setEntries((current) => current.filter((item) => item.id !== row.id));
+          setNotice(t.accounting.entryDeleted);
+        } catch (failure) {
+          setError(errorText(failure, t));
+        }
+      },
+    });
   };
 
   const setLine = (index: number, patch: Partial<EntryLineForm>) => {
@@ -1621,6 +1683,16 @@ export default function Accounting({
 
   return (
     <>
+      {confirmDialog && (
+        <Modal open title={t.common.confirm ?? "Confirmation"} onClose={() => setConfirmDialog(null)} footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmDialog(null)}>{t.common.cancel}</Button>
+            <Button variant="danger" onClick={() => { void confirmDialog.onConfirm(); }}>{t.common.confirm ?? "Confirmer"}</Button>
+          </>
+        }>
+          <p className="text-[0.88rem] text-ink-600">{confirmDialog.message}</p>
+        </Modal>
+      )}
       <div className="lg:grid lg:grid-cols-[var(--rail-w)_minmax(0,1fr)] lg:items-start">
         <div className="px-4 pt-6 sm:px-6 lg:col-start-2 lg:row-start-1">
         <div className="mx-auto w-full max-w-[1440px]">
@@ -1631,16 +1703,7 @@ export default function Accounting({
             ? `${periodText} · ${scopeText} — ${t.accounting.subtitle}`
             : t.accounting.subtitle
         }
-        meta={
-          company ? (
-            <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-water-100 bg-water-50 py-1 pr-2.5 pl-2 text-[0.7rem] leading-tight text-navy-800">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-water-500" aria-hidden="true" />
-              <span className="font-medium">{company.legalName}</span>
-              <span className="h-3 w-px shrink-0 bg-water-600/25" aria-hidden="true" />
-              <span className="code-id text-[0.66rem] text-water-600">{company.taxCenter}</span>
-            </span>
-          ) : undefined
-        }
+        meta={undefined}
         actions={
           <Button variant="secondary" size="sm" loading={loading} onClick={() => void load()}>
             <svg
@@ -1666,7 +1729,7 @@ export default function Accounting({
         <aside className="relative border-b border-white/15 bg-linear-to-b from-brand-500 via-brand-600 to-brand-700 lg:fixed lg:top-16 lg:bottom-0 lg:left-0 lg:z-20 lg:w-[var(--rail-w)] lg:border-b-0 lg:border-r lg:border-r-white/20">
           <nav
             aria-label={t.accounting.title}
-            className="rail-scroll lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:overscroll-contain"
+            className="rail-scroll lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pr-3 lg:pt-6 lg:pb-2"
           >
             <div className="rail-scroll flex gap-1 overflow-x-auto px-2 py-2 lg:flex-1 lg:block lg:space-y-6 lg:px-3 lg:py-5">
               {navGroups.map((group) => (
@@ -1674,11 +1737,11 @@ export default function Accounting({
                   <p className="hidden px-2.5 pb-2 text-[0.6rem] font-semibold tracking-[0.16em] uppercase text-white/60 lg:block">
                     {group.heading}
                   </p>
-                  <ul className="flex gap-1 lg:flex-col lg:gap-0.5">
+                  <ul className="flex gap-1 overflow-visible lg:flex-col lg:gap-0.5">
                     {group.items.map((item) => {
                       const active = tab === item.key;
                       return (
-                        <li key={item.key} className="shrink-0 lg:shrink">
+                        <li key={item.key} className="shrink-0 overflow-visible lg:shrink">
                           <button
                             type="button"
                             aria-current={active ? "page" : undefined}
@@ -1689,14 +1752,14 @@ export default function Accounting({
                             }}
                             className={`relative flex w-full items-center gap-2.5 whitespace-nowrap px-2.5 py-2 text-left text-[0.83rem] transition-colors duration-150 ${
                               active
-                                ? "bg-white/15 font-semibold text-white"
+                                ? "z-10 -mr-3 bg-white font-semibold text-navy-900 dark:text-neutral-100 rounded-l-xl rounded-r-none dark:bg-black dark:text-neutral-100 before:content-[''] before:absolute before:-top-6 before:right-0 before:h-6 before:w-6 before:rounded-br-2xl before:shadow-[24px_24px_0_0_#ffffff] dark:before:shadow-[24px_24px_0_0_#000000] after:content-[''] after:absolute after:-bottom-6 after:right-0 after:h-6 after:w-6 after:rounded-tr-2xl after:shadow-[24px_-24px_0_0_#ffffff] dark:after:shadow-[24px_-24px_0_0_#000000]"
                                 : "font-medium text-white/80 hover:bg-white/10 hover:text-white"
                             }`}
                           >
                             {active && (
                               <span
                                 aria-hidden="true"
-                                className="absolute inset-y-1.5 left-0 hidden w-[3px] bg-white lg:block"
+                                className="absolute inset-y-0 left-0 hidden w-1 bg-navy-900 dark:bg-brand-500 lg:block"
                               />
                             )}
                             <span
@@ -1716,23 +1779,30 @@ export default function Accounting({
               ))}
             </div>
 
-            <div className="hidden border-t border-white/15 px-4 py-4 lg:block">
-              <p className="text-[0.6rem] font-semibold tracking-[0.14em] uppercase text-white/60">
-                {t.common.site}
+            <div className="hidden border-t border-white/15 px-4 py-2 lg:block space-y-1">
+              <p className="truncate text-[0.78rem] font-semibold text-white/90">
+                Régie de Distribution d'Eau
               </p>
-              <p className="mt-1 truncate text-[0.82rem] font-semibold text-white">
-                {selectedSite ? siteLabel(selectedSite.code, selectedSite.name, lang) : t.common.allSites}
-              </p>
-              <p className="mt-0.5 text-[0.74rem] text-white/75">
-                {t.months[month - 1].charAt(0).toUpperCase() + t.months[month - 1].slice(1)} {year}
-              </p>
-              {company && (company.rccm || company.idNat) && (
-                <p className="code-id mt-3 border-t border-white/15 pt-2.5 text-[0.67rem] leading-relaxed text-white/60">
-                  {company.rccm ? `RCCM ${company.rccm}` : ""}
-                  {company.rccm && company.idNat ? " · " : ""}
-                  {company.idNat ? `Id. Nat. ${company.idNat}` : ""}
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[0.85rem] font-medium text-white/90 transition hover:bg-white/10 hover:text-white"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M15 4.5h3a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-3" />
+                  <path d="M10.5 8 6.5 12l4 4M6.5 12H16" />
+                </svg>
+                {t.nav.logout}
+              </button>
             </div>
           </nav>
 
@@ -1786,7 +1856,7 @@ export default function Accounting({
       )}
 
       {showToolbar && (
-        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-lg border border-line bg-white px-3.5 py-2.5">
+        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-lg border border-line bg-white px-3.5 py-2.5 dark:bg-neutral-900 dark:border-neutral-800">
           <span className="flex items-center gap-1.5 text-[0.68rem] font-semibold tracking-[0.08em] uppercase text-ink-400">
             <svg
               aria-hidden="true"
@@ -1805,7 +1875,7 @@ export default function Accounting({
 
           {showSiteFilter && (
             <label className="flex items-center gap-2">
-              <span className="text-[0.76rem] font-medium text-ink-600">{t.common.site}</span>
+              <span className="text-[0.76rem] font-medium text-ink-600 dark:text-neutral-300">{t.common.site}</span>
               <span className="w-[185px]">
                 <Select
                   value={siteId}
@@ -1823,7 +1893,7 @@ export default function Accounting({
 
           {showAsOfFilter && (
             <label className="flex items-center gap-2">
-              <span className="text-[0.76rem] font-medium text-ink-600">{t.accounting.agingAsOf}</span>
+              <span className="text-[0.76rem] font-medium text-ink-600 dark:text-neutral-300">{t.accounting.agingAsOf}</span>
               <span className="w-[145px]">
                 <Input
                   type="date"
@@ -1839,7 +1909,7 @@ export default function Accounting({
             <>
               {showMonthFilter && (
                 <label className="flex items-center gap-2">
-                  <span className="text-[0.76rem] font-medium text-ink-600">{t.common.month}</span>
+                  <span className="text-[0.76rem] font-medium text-ink-600 dark:text-neutral-300">{t.common.month}</span>
                   <span className="w-[140px]">
                     <Select
                       value={month}
@@ -1856,7 +1926,7 @@ export default function Accounting({
                 </label>
               )}
               <label className="flex items-center gap-2">
-                <span className="text-[0.76rem] font-medium text-ink-600">{t.common.year}</span>
+                <span className="text-[0.76rem] font-medium text-ink-600 dark:text-neutral-300">{t.common.year}</span>
                 <span className="w-[92px]">
                   <Select
                     value={year}
@@ -1875,7 +1945,7 @@ export default function Accounting({
           {showDateFilter && (
             <>
               <label className="flex items-center gap-2">
-                <span className="text-[0.76rem] font-medium text-ink-600">{t.accounting.from}</span>
+                <span className="text-[0.76rem] font-medium text-ink-600 dark:text-neutral-300">{t.accounting.from}</span>
                 <span className="w-[145px]">
                   <Input
                     type="date"
@@ -1886,7 +1956,7 @@ export default function Accounting({
                 </span>
               </label>
               <label className="flex items-center gap-2">
-                <span className="text-[0.76rem] font-medium text-ink-600">{t.accounting.to}</span>
+                <span className="text-[0.76rem] font-medium text-ink-600 dark:text-neutral-300">{t.accounting.to}</span>
                 <span className="w-[145px]">
                   <Input
                     type="date"
@@ -1901,7 +1971,7 @@ export default function Accounting({
 
           {showCategoryFilter && (
             <label className="flex items-center gap-2">
-              <span className="text-[0.76rem] font-medium text-ink-600">{t.accounting.expenseCategory}</span>
+              <span className="text-[0.76rem] font-medium text-ink-600 dark:text-neutral-300">{t.accounting.expenseCategory}</span>
               <span className="w-[185px]">
                 <Select
                   value={category}
@@ -1944,7 +2014,7 @@ export default function Accounting({
       )}
 
       {tab === "charges" && (
-        <div className="mb-5 rounded-lg border border-line bg-white px-3.5 py-2.5">
+        <div className="mb-5 rounded-lg border border-line bg-white px-3.5 py-2.5 dark:bg-neutral-900 dark:border-neutral-800">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
             <span className="flex items-center gap-1.5 text-[0.68rem] font-semibold tracking-[0.08em] uppercase text-ink-400">
               <svg
@@ -2049,7 +2119,7 @@ export default function Accounting({
           </div>
           <Modal open={usdOpen} title={t.accounting.usdTitle} onClose={() => setUsdOpen(false)}>
             <div className="space-y-4 p-5">
-              <p className="text-[0.84rem] text-ink-500">
+              <p className="text-[0.84rem] text-ink-400 dark:text-neutral-400">
                 {t.accounting.usdRateHint}
               </p>
               <Field label={t.accounting.usdRateLabel}>
@@ -2067,16 +2137,16 @@ export default function Accounting({
                 />
               </Field>
               {usdRate > 0 ? (
-                <div className="overflow-hidden rounded-md border border-line">
+                <div className="overflow-hidden rounded-md border border-line dark:border-neutral-700">
                   <table className="w-full text-[0.86rem]">
-                    <thead className="bg-[#F7F9FB] text-[0.74rem] uppercase tracking-[0.06em] text-ink-400">
+                    <thead className="bg-[#F7F9FB] text-[0.74rem] uppercase tracking-[0.06em] text-ink-400 dark:bg-neutral-800 dark:text-neutral-400">
                       <tr>
                         <th className="px-4 py-2 text-left font-semibold">{lang === "en" ? "Amount" : "Montant"}</th>
                         <th className="px-4 py-2 text-right font-semibold">CDF</th>
                         <th className="px-4 py-2 text-right font-semibold">USD</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-line">
+                    <tbody className="divide-y divide-line dark:divide-neutral-800">
                       {[
                         { label: t.accounting.usdCash, value: overview?.cash ?? 0 },
                         { label: t.accounting.usdRevenue, value: overview?.revenue ?? 0 },
@@ -2085,21 +2155,21 @@ export default function Accounting({
                         { label: t.accounting.vatDueLabel, value: overview?.vatDue ?? 0 },
                       ].map((item) => (
                         <tr key={item.label}>
-                          <td className="px-4 py-2 text-ink-700">{item.label}</td>
-                          <td className="px-4 py-2 text-right tnum text-ink-900">{money(item.value, lang)}</td>
-                          <td className="px-4 py-2 text-right tnum font-semibold text-ink-900">
+                          <td className="px-4 py-2 text-ink-700 dark:text-neutral-200">{item.label}</td>
+                          <td className="px-4 py-2 text-right tnum text-ink-900 dark:text-neutral-100">{money(item.value, lang)}</td>
+                          <td className="px-4 py-2 text-right tnum font-semibold text-ink-900 dark:text-neutral-100">
                             ${" "}{number(item.value / usdRate, lang, 2)}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <p className="border-t border-line bg-[#F7F9FB] px-4 py-2 text-[0.74rem] text-ink-400">
+                  <p className="border-t border-line bg-[#F7F9FB] px-4 py-2 text-[0.74rem] text-ink-400 dark:bg-neutral-800 dark:border-neutral-700">
                     1 USD = {number(usdRate, lang, 2)} CDF
                   </p>
                 </div>
               ) : (
-                <p className="text-[0.84rem] text-ink-400">
+                <p className="text-[0.84rem] text-ink-400 dark:text-neutral-400">
                   {lang === "en"
                     ? "Enter a valid exchange rate to see the converted amounts."
                     : "Saisissez un taux de change valide pour voir les montants convertis."}
@@ -2118,7 +2188,7 @@ export default function Accounting({
 
           <Card title={t.accounting.attentionTitle} subtitle={t.accounting.attentionHint} bodyClassName="py-2">
             {attentionItems.length === 0 ? (
-              <p className="flex items-center gap-2 py-1.5 text-[0.85rem] text-emerald-800">
+              <p className="flex items-center gap-2 py-1.5 text-[0.85rem] text-emerald-800 dark:text-emerald-300">
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -2140,25 +2210,25 @@ export default function Accounting({
                     <button
                       type="button"
                       onClick={item.onOpen}
-                      className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-[#F7F9FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-water-500"
+                      className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-[#F7F9FC] dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-water-500"
                     >
                       <span
                         aria-hidden="true"
                         className={`h-2 w-2 shrink-0 rounded-full ${ATTENTION_DOT[item.tone]}`}
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[0.86rem] font-medium text-ink-900">{item.label}</span>
-                        <span className="block text-[0.76rem] leading-snug text-ink-400">{item.detail}</span>
+                        <span className="block text-[0.86rem] font-medium text-ink-900 dark:text-neutral-100">{item.label}</span>
+                        <span className="block text-[0.76rem] leading-snug text-ink-400 dark:text-neutral-400">{item.detail}</span>
                       </span>
                       {item.amount && (
-                        <span className="tnum shrink-0 text-[0.86rem] font-semibold text-ink-900">
+                        <span className="tnum shrink-0 text-[0.86rem] font-semibold text-ink-900 dark:text-neutral-100">
                           {item.amount}
                         </span>
                       )}
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 24 24"
-                        className="h-3.5 w-3.5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5"
+                        className="h-3.5 w-3.5 shrink-0 text-ink-400 dark:text-neutral-400 transition-transform group-hover:translate-x-0.5"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -2450,14 +2520,50 @@ export default function Accounting({
             ]}
           />
 
-          <Card title={t.accounting.agingTitle} subtitle={t.accounting.agingHint} bodyClassName="pt-2">
+          <Card title={t.accounting.agingTitle} subtitle={t.accounting.agingHint} bodyClassName="pt-2" actions={
+            aging ? (
+              <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                title: appFr.accounting.agingTitle,
+                subtitle: `${appFr.accounting.agingHint} · ${aging.asOf}`,
+                site: selectedSite?.name ?? "Tous les sites",
+                issuedBy: user?.fullName ?? "—",
+                dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                summary: [{ label: "TOTAL", value: money(aging.total, "fr") }],
+                columns: [
+                  { header: appFr.common.reference, weight: 12 },
+                  { header: appFr.common.name, weight: 22 },
+                  { header: appFr.accounting.unpaid, weight: 8, align: "right" },
+                  { header: appFr.accounting.current, weight: 10, align: "right" },
+                  { header: appFr.accounting.d30, weight: 10, align: "right" },
+                  { header: appFr.accounting.d60, weight: 10, align: "right" },
+                  { header: appFr.accounting.d90, weight: 10, align: "right" },
+                  { header: appFr.accounting.d180, weight: 10, align: "right" },
+                  { header: appFr.invoices.balance, weight: 12, align: "right" },
+                ],
+                rows: (aging.rows ?? []).map((row) => [
+                  row.reference,
+                  `${row.fullName} (${row.siteCode})`,
+                  String(row.unpaidInvoices),
+                  money(row.d0, "fr"),
+                  money(row.d30, "fr"),
+                  money(row.d60, "fr"),
+                  money(row.d90, "fr"),
+                  money(row.d180, "fr"),
+                  money(row.balance, "fr"),
+                ]),
+                filename: "balance-agee.docx",
+              })}>
+                {t.common.download}
+              </Button>
+            ) : undefined
+          }>
             <Table
               rows={matching(aging?.rows ?? [], (row) => [row.reference, row.fullName, row.siteCode])}
               keyOf={(row) => row.subscriberId}
               loading={loading}
               empty={t.common.empty}
               columns={[
-                { header: t.common.reference, cell: (row) => <span className="code-id font-medium text-navy-900">{row.reference}</span> },
+                { header: t.common.reference, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.reference}</span> },
                 { header: t.common.name, cell: (row) => <span>{row.fullName}<br /><span className="text-[0.74rem] text-ink-400">{row.siteCode} · {row.quartier ?? "—"}</span></span> },
                 { header: t.accounting.unpaid, align: "right", cell: (row) => row.unpaidInvoices },
                 { header: t.accounting.current, align: "right", cell: (row) => money(row.d0, lang) },
@@ -2535,9 +2641,44 @@ export default function Accounting({
             subtitle={`${t.accounting.journalHint} · ${date(journal?.from ?? from, lang)} → ${date(journal?.to ?? to, lang)}`}
             bodyClassName="pt-2 pb-0"
             actions={
-              <Button variant="secondary" size="sm" onClick={exportJournal} disabled={!journal}>
-                {t.accounting.exportCsv}
-              </Button>
+              <>
+                <Button variant="secondary" size="sm" onClick={exportJournal} disabled={!journal}>
+                  {t.accounting.exportCsv}
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                  title: appFr.accounting.journalTitle,
+                  subtitle: `${date(journal!.from, "fr")} → ${date(journal!.to, "fr")}`,
+                  site: selectedSite?.name ?? "Tous les sites",
+                  issuedBy: user?.fullName ?? "—",
+                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  summary: [
+                    { label: "TOTAL DÉBIT", value: money(journal!.totalDebit, "fr") },
+                    { label: "TOTAL CRÉDIT", value: money(journal!.totalCredit, "fr") },
+                  ],
+                  columns: [
+                    { header: appFr.common.date, weight: 10 },
+                    { header: appFr.invoices.number, weight: 8 },
+                    { header: appFr.accounting.account, weight: 10 },
+                    { header: appFr.accounting.accountLabel, weight: 26 },
+                    { header: appFr.accounting.label, weight: 26 },
+                    { header: appFr.accounting.debit, weight: 10, align: "right" },
+                    { header: appFr.accounting.credit, weight: 10, align: "right" },
+                  ],
+                  rows: journal!.entries.map((e) => [
+                    date(e.date, "fr"),
+                    `${e.journal} · ${e.document}`,
+                    e.account,
+                    accountLabel(e.account, e.accountLabel, "fr"),
+                    entryLabel(e.label, "fr"),
+                    e.debit ? money(e.debit, "fr") : "—",
+                    e.credit ? money(e.credit, "fr") : "—",
+                  ]),
+                  totals: ["TOTAL", "", "", "", "", money(journal!.totalDebit, "fr"), money(journal!.totalCredit, "fr")],
+                  filename: "journal.docx",
+                })} disabled={!journal}>
+                  {t.common.download}
+                </Button>
+              </>
             }
           >
             <Table
@@ -2552,7 +2693,7 @@ export default function Accounting({
                   header: t.accounting.account,
                   cell: (row) => (
                     <span>
-                      <span className="code-id font-medium text-navy-900">{row.account}</span>
+                      <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.account}</span>
                       <span className="text-ink-600"> — {accountLabel(row.account, row.accountLabel, lang)}</span>
                     </span>
                   ),
@@ -2648,9 +2789,43 @@ export default function Accounting({
             subtitle={`${t.accounting.balanceHint} · ${date(trial?.from ?? from, lang)} → ${date(trial?.to ?? to, lang)}`}
             bodyClassName="pt-2 pb-0"
             actions={
-              <Button variant="secondary" size="sm" onClick={exportTrial} disabled={!trial}>
-                {t.accounting.exportCsv}
-              </Button>
+              <>
+                <Button variant="secondary" size="sm" onClick={exportTrial} disabled={!trial}>
+                  {t.accounting.exportCsv}
+                </Button>
+                <Button variant="secondary" size="sm" onClick={printReport} disabled={!trial}>
+                  {t.common.print ?? "Imprimer (PDF)"}
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                  title: appFr.accounting.balanceTitle,
+                  subtitle: `${date(trial!.from, "fr")} → ${date(trial!.to, "fr")}`,
+                  site: selectedSite?.name ?? "Tous les sites",
+                  issuedBy: user?.fullName ?? "—",
+                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  summary: [
+                    { label: "TOTAL DÉBIT", value: money(trial!.totalDebit, "fr") },
+                    { label: "TOTAL CRÉDIT", value: money(trial!.totalCredit, "fr") },
+                  ],
+                  columns: [
+                    { header: "COMPTE", weight: 12 },
+                    { header: "LIBELLÉ DU COMPTE", weight: 43 },
+                    { header: "CLASSE", weight: 11, align: "center" },
+                    { header: "DÉBIT", weight: 17, align: "right" },
+                    { header: "CRÉDIT", weight: 17, align: "right" },
+                  ],
+                  rows: trial!.rows.map((row) => [
+                    row.account,
+                    accountLabel(row.account, row.label, "fr"),
+                    String(row.accountClass),
+                    row.debit ? money(row.debit, "fr") : "—",
+                    row.credit ? money(row.credit, "fr") : "—",
+                  ]),
+                  totals: ["TOTAL", "", "", money(trial!.totalDebit, "fr"), money(trial!.totalCredit, "fr")],
+                  filename: "balance-generale.docx",
+                })} disabled={!trial}>
+                  {t.common.download}
+                </Button>
+              </>
             }
           >
             <Table
@@ -2659,7 +2834,7 @@ export default function Accounting({
               loading={loading}
               empty={t.common.empty}
               columns={[
-                { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900">{row.account}</span> },
+                { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.account}</span> },
                 { header: t.accounting.accountLabel, cell: (row) => accountLabel(row.account, row.label, lang) },
                 { header: t.accounting.accountClass, align: "center", cell: (row) => <span className="code-id text-ink-400">{row.accountClass}</span> },
                 { header: t.accounting.debit, align: "right", cell: (row) => (row.debit ? money(row.debit, lang) : "—") },
@@ -2668,7 +2843,7 @@ export default function Accounting({
                   header: t.accounting.balance,
                   align: "right",
                   cell: (row) => (
-                    <strong className={row.balance >= 0 ? "text-navy-900" : "text-danger-600"}>
+                    <strong className={row.balance >= 0 ? "text-navy-900 dark:text-neutral-100" : "text-danger-600 dark:text-red-400"}>
                       {money(row.balance, lang)}
                     </strong>
                   ),
@@ -2692,6 +2867,45 @@ export default function Accounting({
               <div className="my-3"><Alert tone="warning">{t.accounting.unbalancedWarning}</Alert></div>
             )}
           </Card>
+          {trial && (
+            <Report
+              title={appFr.accounting.balanceTitle}
+              subtitle={`${date(trial.from, "fr")} → ${date(trial.to, "fr")}`}
+              meta={[
+                { label: appFr.common.site, value: selectedSite?.name ?? "Tous les sites" },
+                { label: appFr.accounting.totalDebit, value: money(trial.totalDebit, "fr") },
+                { label: appFr.accounting.totalCredit, value: money(trial.totalCredit, "fr") },
+              ]}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>{appFr.accounting.account}</th>
+                    <th>{appFr.accounting.accountLabel}</th>
+                    <th>{appFr.accounting.accountClass}</th>
+                    <th style={{ textAlign: "right" }}>{appFr.accounting.debit}</th>
+                    <th style={{ textAlign: "right" }}>{appFr.accounting.credit}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trial.rows.map((row) => (
+                    <tr key={row.account}>
+                      <td>{row.account}</td>
+                      <td>{accountLabel(row.account, row.label, "fr")}</td>
+                      <td>{row.accountClass}</td>
+                      <td style={{ textAlign: "right" }}>{row.debit ? money(row.debit, "fr") : "—"}</td>
+                      <td style={{ textAlign: "right" }}>{row.credit ? money(row.credit, "fr") : "—"}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td colSpan={3} style={{ textAlign: "right", fontWeight: 700 }}>{appFr.common.total}</td>
+                    <td style={{ textAlign: "right", fontWeight: 700 }}>{money(trial.totalDebit, "fr")}</td>
+                    <td style={{ textAlign: "right", fontWeight: 700 }}>{money(trial.totalCredit, "fr")}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </Report>
+          )}
         </div>
       )}
 
@@ -2725,7 +2939,7 @@ export default function Accounting({
                 loading={loading}
                 empty={t.common.empty}
                 columns={[
-                  { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900">{row.account}</span> },
+                  { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.account}</span> },
                   { header: t.accounting.label, cell: (row) => accountLabel(row.account, row.label, lang) },
                   { header: t.common.amount, align: "right", cell: (row) => money(row.amount, lang) },
                 ]}
@@ -2738,12 +2952,12 @@ export default function Accounting({
                 keyOf={(row) => `c-${row.account}`}
                 empty={t.common.empty}
                 columns={[
-                  { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900">{row.account}</span> },
+                  { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.account}</span> },
                   { header: t.accounting.label, cell: (row) => accountLabel(row.account, row.label, lang) },
                   { header: t.common.amount, align: "right", cell: (row) => money(row.amount, lang) },
                 ]}
               />
-              <div className="mt-4 -mx-5 -mb-4 flex justify-between border-t border-line bg-[#FAFBFD] px-5 py-3 text-[0.9rem]">
+              <div className="mt-4 -mx-5 -mb-4 flex justify-between border-t border-line bg-[#FAFBFD] dark:bg-neutral-800 px-5 py-3 text-[0.9rem]">
                 <span className="font-semibold text-ink-900">{t.accounting.result}</span>
                 <strong className="tnum text-ink-900">{money(statements?.result ?? 0, lang)}</strong>
               </div>
@@ -2763,12 +2977,12 @@ export default function Accounting({
                 loading={loading}
                 empty={t.common.empty}
                 columns={[
-                  { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900">{row.account}</span> },
+                  { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.account}</span> },
                   { header: t.accounting.label, cell: (row) => accountLabel(row.account, row.label, lang) },
                   { header: t.common.amount, align: "right", cell: (row) => money(row.amount, lang) },
                 ]}
               />
-              <div className="mt-2 -mx-5 flex justify-between border-t border-line bg-[#FAFBFD] px-5 py-2.5 text-[0.86rem]">
+              <div className="mt-2 -mx-5 flex justify-between border-t border-line bg-[#FAFBFD] dark:bg-neutral-800 px-5 py-2.5 text-[0.86rem]">
                 <span className="font-semibold text-ink-900">{t.accounting.totalAssets}</span>
                 <strong className="tnum text-ink-900">{money(statements?.totalAssets ?? 0, lang)}</strong>
               </div>
@@ -2780,12 +2994,12 @@ export default function Accounting({
                 keyOf={(row) => `l-${row.account}-${row.label}`}
                 empty={t.common.empty}
                 columns={[
-                  { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900">{row.account}</span> },
+                  { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.account}</span> },
                   { header: t.accounting.label, cell: (row) => accountLabel(row.account, row.label, lang) },
                   { header: t.common.amount, align: "right", cell: (row) => money(row.amount, lang) },
                 ]}
               />
-              <div className="mt-2 -mx-5 -mb-4 flex justify-between border-t border-line bg-[#FAFBFD] px-5 py-3 text-[0.88rem]">
+              <div className="mt-2 -mx-5 -mb-4 flex justify-between border-t border-line bg-[#FAFBFD] dark:bg-neutral-800 px-5 py-3 text-[0.88rem]">
                 <span className="font-semibold text-ink-900">{t.accounting.totalLiabilities}</span>
                 <strong className="tnum text-ink-900">{money(statements?.totalLiabilities ?? 0, lang)}</strong>
               </div>
@@ -2809,7 +3023,36 @@ export default function Accounting({
               },
             ]}
           />
-          <Card title={t.accounting.vatReportTitle} subtitle={`${t.accounting.vatReportHint} · ${periodLabel(year, month, t.months)}`}>
+          <Card title={t.accounting.vatReportTitle} subtitle={`${t.accounting.vatReportHint} · ${periodLabel(year, month, t.months)}`} actions={
+            vat ? (
+              <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                title: appFr.accounting.vatReportTitle,
+                subtitle: `${appFr.accounting.vatReportHint} · ${periodLabel(year, month, appFr.months)}`,
+                site: selectedSite?.name ?? "Tous les sites",
+                issuedBy: user?.fullName ?? "—",
+                dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                columns: [
+                  { header: appFr.common.period, weight: 16 },
+                  { header: appFr.accounting.invoicesCount, weight: 12, align: "right" },
+                  { header: appFr.accounting.vatBase, weight: 18, align: "right" },
+                  { header: appFr.accounting.vatCollected, weight: 18, align: "right" },
+                  { header: appFr.accounting.vatDeductible, weight: 18, align: "right" },
+                  { header: appFr.accounting.vatDueLabel, weight: 18, align: "right" },
+                ],
+                rows: [[
+                  periodLabel(vat.year, vat.month, appFr.months),
+                  String(vat.invoices),
+                  money(vat.base, "fr"),
+                  money(vat.collected, "fr"),
+                  money(vat.deductible, "fr"),
+                  money(vat.due, "fr"),
+                ]],
+                filename: "tva.docx",
+              })}>
+                {t.common.download}
+              </Button>
+            ) : undefined
+          }>
             <Table
               rows={vat ? [vat] : []}
               keyOf={(row) => `${row.year}-${row.month}`}
@@ -2835,7 +3078,39 @@ export default function Accounting({
             title={t.accounting.expensesTitle}
             subtitle={t.accounting.expensesHint}
             bodyClassName="pt-2"
-            actions={canEdit ? <Button size="sm" onClick={openNewExpense}>{t.accounting.newExpense}</Button> : undefined}
+            actions={
+              <>
+                {canEdit && <Button size="sm" onClick={openNewExpense}>{t.accounting.newExpense}</Button>}
+                <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                  title: appFr.accounting.expensesTitle,
+                  subtitle: `${date(from, "fr")} → ${date(to, "fr")}`,
+                  site: selectedSite?.name ?? "Tous les sites",
+                  issuedBy: user?.fullName ?? "—",
+                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  columns: [
+                    { header: appFr.common.date, weight: 12 },
+                    { header: appFr.accounting.account, weight: 12 },
+                    { header: appFr.accounting.expenseCategory, weight: 14 },
+                    { header: appFr.accounting.supplier, weight: 16 },
+                    { header: appFr.accounting.label, weight: 24 },
+                    { header: appFr.accounting.amountHt, weight: 11, align: "right" },
+                    { header: appFr.accounting.vatAmount, weight: 11, align: "right" },
+                  ],
+                  rows: expenses.map((e) => [
+                    date(e.businessDate, "fr"),
+                    e.accountCode,
+                    appFr.accounting.expenseCategories[e.category as "PRODUITS"] ?? e.category,
+                    e.supplier ?? "—",
+                    e.label,
+                    money(e.amountHt, "fr"),
+                    money(e.vatAmount, "fr"),
+                  ]),
+                  filename: "depenses.docx",
+                })} disabled={!expenses.length}>
+                  {t.common.download}
+                </Button>
+              </>
+            }
           >
             <Table
               rows={expensePaging.rows}
@@ -2847,9 +3122,9 @@ export default function Accounting({
                 {
                   header: t.accounting.account,
                   cell: (row) => (
-                    <span>
-                      <span className="code-id font-medium text-navy-900">{row.accountCode}</span>
-                      <span className="text-ink-600"> — {accountLabel(row.accountCode, row.accountLabel, lang)}</span>
+                    <span className="inline-flex flex-col gap-0.5">
+                      <span className="code-id whitespace-nowrap font-medium text-navy-900 dark:text-neutral-100">{row.accountCode}</span>
+                      <span className="text-[0.72rem] text-ink-500 dark:text-neutral-400">{accountLabel(row.accountCode, row.accountLabel, lang)}</span>
                     </span>
                   ),
                 },
@@ -2932,7 +3207,7 @@ export default function Accounting({
                   header: t.accounting.supplier,
                   cell: (row) => (
                     <span>
-                      <span className="font-medium text-navy-900">{row.supplierName}</span>
+                      <span className="font-medium text-navy-900 dark:text-neutral-100">{row.supplierName}</span>
                       <br />
                       <span className="text-[0.74rem] text-ink-400">{row.supplierCode} · {row.number}</span>
                     </span>
@@ -2985,9 +3260,46 @@ export default function Accounting({
             subtitle={t.accounting.supplierAgingHint}
             bodyClassName="pt-2"
             actions={
-              <Button variant="secondary" size="sm" onClick={exportSupplierAging} disabled={!supplierAging}>
-                {t.accounting.exportCsv}
-              </Button>
+              <>
+                <Button variant="secondary" size="sm" onClick={exportSupplierAging} disabled={!supplierAging}>
+                  {t.accounting.exportCsv}
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                  title: appFr.accounting.supplierAgingTitle,
+                  subtitle: `${appFr.accounting.supplierAgingHint} · ${supplierAging!.asOf}`,
+                  site: selectedSite?.name ?? "Tous les sites",
+                  issuedBy: user?.fullName ?? "—",
+                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  summary: [{ label: "TOTAL", value: money(supplierAging!.total, "fr") }],
+                  columns: [
+                    { header: appFr.accounting.supplier, weight: 20 },
+                    { header: appFr.accounting.code, weight: 10 },
+                    { header: appFr.accounting.unpaid, weight: 8, align: "right" },
+                    { header: appFr.accounting.oldest, weight: 8, align: "right" },
+                    { header: appFr.accounting.current, weight: 10, align: "right" },
+                    { header: appFr.accounting.d30, weight: 10, align: "right" },
+                    { header: appFr.accounting.d60, weight: 10, align: "right" },
+                    { header: appFr.accounting.d90, weight: 10, align: "right" },
+                    { header: appFr.accounting.d180, weight: 10, align: "right" },
+                    { header: appFr.invoices.balance, weight: 12, align: "right" },
+                  ],
+                  rows: (supplierAging!.rows ?? []).map((row) => [
+                    row.name,
+                    row.code,
+                    String(row.openInvoices),
+                    row.oldestDays > 0 ? `${row.oldestDays}` : "—",
+                    money(row.d0, "fr"),
+                    money(row.d30, "fr"),
+                    money(row.d60, "fr"),
+                    money(row.d90, "fr"),
+                    money(row.d180, "fr"),
+                    money(row.balance, "fr"),
+                  ]),
+                  filename: "dettes-fournisseurs.docx",
+                })} disabled={!supplierAging}>
+                  {t.common.download}
+                </Button>
+              </>
             }
           >
             <Table
@@ -3016,7 +3328,7 @@ export default function Accounting({
               loading={loading}
               empty={t.common.empty}
               columns={[
-                { header: t.accounting.code, cell: (row) => <span className="code-id font-medium text-navy-900">{row.code}</span> },
+                { header: t.accounting.code, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.code}</span> },
                 { header: t.accounting.supplier, cell: (row) => row.name },
                 { header: t.accounting.expenseCategory, cell: (row) => t.accounting.expenseCategories[row.category as "PRODUITS"] ?? row.category },
                 { header: t.accounting.supplierPhone, cell: (row) => row.phone ?? "—" },
@@ -3067,7 +3379,41 @@ export default function Accounting({
             title={t.accounting.assetsTitle}
             subtitle={t.accounting.assetsHint}
             bodyClassName="pt-2"
-            actions={canEdit ? <Button size="sm" onClick={openNewAsset}>{t.accounting.newAsset}</Button> : undefined}
+            actions={
+              <>
+                {canEdit && <Button size="sm" onClick={openNewAsset}>{t.accounting.newAsset}</Button>}
+                <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                  title: appFr.accounting.assetsTitle,
+                  subtitle: appFr.accounting.assetsHint,
+                  site: selectedSite?.name ?? "Tous les sites",
+                  issuedBy: user?.fullName ?? "—",
+                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  columns: [
+                    { header: appFr.accounting.assetCode, weight: 10 },
+                    { header: appFr.accounting.assetLabel, weight: 22 },
+                    { header: appFr.accounting.acquiredOn, weight: 12 },
+                    { header: appFr.accounting.cost, weight: 12, align: "right" },
+                    { header: appFr.accounting.annualDepreciation, weight: 14, align: "right" },
+                    { header: appFr.accounting.accumulated, weight: 14, align: "right" },
+                    { header: appFr.accounting.netValue, weight: 14, align: "right" },
+                    { header: appFr.common.status, weight: 12 },
+                  ],
+                  rows: filteredAssets.map((a) => [
+                    a.code,
+                    `${a.label} — ${appFr.accounting.assetCategories[a.category as "PRODUCTION"] ?? a.category}`,
+                    date(a.acquiredOn, "fr"),
+                    money(a.cost, "fr"),
+                    money(a.annualDepreciation, "fr"),
+                    money(a.accumulatedDepreciation, "fr"),
+                    money(a.netValue, "fr"),
+                    a.active ? appFr.common.active : appFr.accounting.inactive,
+                  ]),
+                  filename: "immobilisations.docx",
+                })} disabled={!filteredAssets.length}>
+                  {t.common.download}
+                </Button>
+              </>
+            }
           >
             <Table
               rows={matching(filteredAssets, (row) => [row.code, row.label, row.category, row.siteCode])}
@@ -3075,7 +3421,7 @@ export default function Accounting({
               loading={loading}
               empty={t.common.empty}
               columns={[
-                { header: t.accounting.assetCode, cell: (row) => <span className="code-id font-medium text-navy-900">{row.code}</span> },
+                { header: t.accounting.assetCode, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.code}</span> },
                 { header: t.accounting.assetLabel, cell: (row) => <span>{row.label}<br /><span className="text-[0.74rem] text-ink-400">{t.accounting.assetCategories[row.category as "PRODUCTION"] ?? row.category}{row.siteCode ? ` · ${row.siteCode}` : ""}</span></span> },
                 { header: t.accounting.acquiredOn, cell: (row) => date(row.acquiredOn, lang) },
                 { header: t.accounting.cost, align: "right", cell: (row) => money(row.cost, lang) },
@@ -3123,7 +3469,35 @@ export default function Accounting({
             title={t.accounting.budgetTitle}
             subtitle={`${t.accounting.budgetHint} · ${year}`}
             bodyClassName="pt-2"
-            actions={canEdit ? <Button size="sm" loading={busy} onClick={() => void saveBudget()}>{t.accounting.saveBudget}</Button> : undefined}
+            actions={
+              <>
+                {canEdit && <Button size="sm" loading={busy} onClick={() => void saveBudget()}>{t.accounting.saveBudget}</Button>}
+                <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                  title: appFr.accounting.budgetTitle,
+                  subtitle: `${appFr.accounting.budgetHint} · ${year}`,
+                  site: selectedSite?.name ?? "Tous les sites",
+                  issuedBy: user?.fullName ?? "—",
+                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  columns: [
+                    { header: appFr.accounting.account, weight: 12 },
+                    { header: appFr.accounting.accountLabel, weight: 38 },
+                    { header: appFr.accounting.budgetAnnual, weight: 16, align: "right" },
+                    { header: appFr.accounting.budgetActual, weight: 16, align: "right" },
+                    { header: appFr.accounting.variance, weight: 18, align: "right" },
+                  ],
+                  rows: budget.map((row) => [
+                    row.accountCode,
+                    accountLabel(row.accountCode, row.label, "fr"),
+                    money(row.annualAmount, "fr"),
+                    money(row.actual, "fr"),
+                    money(row.actual - row.annualAmount, "fr"),
+                  ]),
+                  filename: "budget.docx",
+                })} disabled={!budget.length}>
+                  {t.common.download}
+                </Button>
+              </>
+            }
           >
             <Table
               rows={budget}
@@ -3131,7 +3505,7 @@ export default function Accounting({
               loading={loading}
               empty={t.common.empty}
               columns={[
-                { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900">{row.accountCode}</span> },
+                { header: t.accounting.account, cell: (row) => <span className="code-id font-medium text-navy-900 dark:text-neutral-100">{row.accountCode}</span> },
                 { header: t.accounting.accountLabel, cell: (row) => accountLabel(row.accountCode, row.label, lang) },
                 {
                   header: t.accounting.budgetAnnual,
@@ -3211,9 +3585,33 @@ export default function Accounting({
             subtitle={t.accounting.closingHint}
             bodyClassName="pt-2"
             actions={
-              canEdit ? (
-                <Button loading={busy} onClick={() => void closePeriod()}>{t.accounting.closePeriod}</Button>
-              ) : undefined
+              <>
+                {canEdit && <Button loading={busy} onClick={() => void closePeriod()}>{t.accounting.closePeriod}</Button>}
+                <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
+                  title: appFr.accounting.closingTitle,
+                  subtitle: appFr.accounting.closingHint,
+                  site: selectedSite?.name ?? "Tous les sites",
+                  issuedBy: user?.fullName ?? "—",
+                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  columns: [
+                    { header: appFr.common.period, weight: 18 },
+                    { header: appFr.common.status, weight: 14 },
+                    { header: appFr.accounting.closedPeriod, weight: 26 },
+                    { header: appFr.accounting.closedBy, weight: 20 },
+                    { header: appFr.accounting.note, weight: 22 },
+                  ],
+                  rows: (periods ?? []).map((p) => [
+                    periodLabel(p.year, p.month, appFr.months),
+                    p.closed ? appFr.accounting.alreadyClosed : appFr.accounting.open,
+                    p.closedAt ? dateTime(p.closedAt, "fr") : "—",
+                    p.closedBy ?? "—",
+                    p.note ?? "—",
+                  ]),
+                  filename: "cloture.docx",
+                })} disabled={!periods?.length}>
+                  {t.common.download}
+                </Button>
+              </>
             }
           >
             <Table
@@ -3283,7 +3681,7 @@ export default function Accounting({
                 {
                   header: t.accounting.code,
                   cell: (row) => (
-                    <span className="code-id inline-flex rounded border border-line bg-sand-50 px-1.5 py-0.5 text-[0.72rem] font-semibold text-navy-900">
+                    <span className="code-id inline-flex rounded border border-line bg-sand-50 px-1.5 py-0.5 text-[0.72rem] font-semibold text-navy-900 dark:text-neutral-100 dark:bg-neutral-800 dark:border-neutral-700">
                       {row.code}
                     </span>
                   ),
@@ -3484,7 +3882,7 @@ export default function Accounting({
           <div
             role="group"
             aria-labelledby="charge-pricing"
-            className="space-y-3 rounded-lg border border-line bg-[#FAFBFD] px-3.5 py-3"
+            className="space-y-3 rounded-lg border border-line bg-[#FAFBFD] dark:bg-neutral-800 px-3.5 py-3"
           >
             <p id="charge-pricing" className="text-[0.68rem] font-semibold tracking-[0.08em] uppercase text-ink-400">
               {t.accounting.chargePricing}
@@ -3520,7 +3918,7 @@ export default function Accounting({
             </div>
             <div className="flex items-baseline justify-between border-t border-line/70 pt-2.5">
               <span className="text-[0.78rem] font-medium text-ink-600">{t.accounting.chargeTotalTtc}</span>
-              <span className="tnum text-[0.95rem] font-semibold text-navy-900">
+              <span className="tnum text-[0.95rem] font-semibold text-navy-900 dark:text-neutral-100">
                 {chargeTotalPreview > 0 ? money(chargeTotalPreview, lang) : "—"}
               </span>
             </div>
@@ -3557,7 +3955,7 @@ export default function Accounting({
         <form id="charge-target-form" onSubmit={runChargeTarget} className="space-y-3">
           {chargeTarget && (
             <>
-              <div className="rounded-md border border-line bg-[#FAFBFD] px-3.5 py-2.5">
+              <div className="rounded-md border border-line bg-[#FAFBFD] dark:bg-neutral-800 px-3.5 py-2.5">
                 <p className="text-[0.86rem] font-medium text-ink-900">
                   {chargeLabel(chargeTarget.row.label, lang)}
                 </p>
@@ -3723,7 +4121,19 @@ export default function Accounting({
                 {EXPENSE_CATEGORIES.map((value) => (
                   <option key={value} value={value}>{t.accounting.expenseCategories[value as "PRODUITS"]}</option>
                 ))}
+                {canManageExpenseCategories && (
+                  <option value="__new__">{t.accounting.newExpenseCategory}</option>
+                )}
               </Select>
+              {expenseForm.category === "__new__" && (
+                <Input
+                  value={newExpenseCategory}
+                  onChange={(event) => setNewExpenseCategory(event.target.value)}
+                  placeholder={t.accounting.newExpenseCategory}
+                  className="mt-2"
+                  required
+                />
+              )}
             </Field>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -3854,8 +4264,14 @@ export default function Accounting({
             </Field>
             <Field label={t.accounting.kind}>
               <Select value={entryForm.journal} onChange={(event) => setEntryForm({ ...entryForm, journal: event.target.value })}>
-                {["OD", "VE", "BQ", "CA", "AC"].map((value) => (
-                  <option key={value} value={value}>{value}</option>
+                {([
+                  { code: "OD", fr: "Opérations diverses", en: "Miscellaneous operations" },
+                  { code: "VE", fr: "Ventes", en: "Sales" },
+                  { code: "BQ", fr: "Banque", en: "Bank" },
+                  { code: "CA", fr: "Caisse", en: "Cash" },
+                  { code: "AC", fr: "Achats", en: "Purchases" },
+                ]).map((item) => (
+                  <option key={item.code} value={item.code}>{item.code} — {lang === "en" ? item.en : item.fr}</option>
                 ))}
               </Select>
             </Field>

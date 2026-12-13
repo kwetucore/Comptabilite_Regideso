@@ -21,6 +21,7 @@ export const appEn: AppDictionary = {
 
   roles: {
     ADMIN: "Administrator",
+    DIRECTEUR: "Director",
     CAISSIER: "Cashier",
     CHEF_SITE: "Site manager",
     CHEF_RECETTES: "Revenue manager",
@@ -69,6 +70,7 @@ export const appEn: AppDictionary = {
     confirm: "Confirm",
     save: "Save",
     close: "Close",
+    download: "Download",
     active: "Active",
     all: "All",
     allSites: "All sites",
@@ -670,6 +672,7 @@ export const appEn: AppDictionary = {
     newExpense: "New expense",
     editExpense: "Edit expense",
     expenseCategory: "Expense type",
+    newExpenseCategory: "New category",
     allCategories: "All types",
     supplier: "Supplier",
     amountHt: "Amount excl. VAT",
@@ -721,6 +724,7 @@ export const appEn: AppDictionary = {
     entrySaved: "Entry saved.",
     entryDeleted: "Entry deleted.",
     entryDeleteConfirm: "Delete this journal entry? Its lines will be removed too.",
+    entryUnbalanced: "The entry is not balanced: debits and credits must be equal.",
     expenseCategories: {
       PRODUITS: "Treatment chemicals",
       ENERGIE: "Power and fuel",

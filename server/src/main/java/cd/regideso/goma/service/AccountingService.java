@@ -92,6 +92,9 @@ public class AccountingService {
     private static final String VAT_DEDUCTIBLE = "4422";
     private static final String WATER_SALES = "7010";
     private static final String OTHER_SALES = "7060";
+    private static final java.util.Set<String> STANDARD_EXPENSE_CATEGORIES = java.util.Set.of(
+            "PRODUITS", "ENERGIE", "ENTRETIEN", "PERSONNEL", "LOCATION", "TRANSPORT",
+            "IMPOTS", "FINANCIER", "ADMINISTRATIF", "AUTRE");
     private static final String PENALTY_INCOME = "7714";
     private static final String DEPRECIATION_EXPENSE = "6810";
     private static final String DEPRECIATION_ACCOUNT = "2810";
@@ -115,7 +118,7 @@ public class AccountingService {
 
     private void requireAccounting(Actor actor) {
         Role role = actor.role();
-        if (role != Role.ADMIN && role != Role.FINANCE && role != Role.COORDINATEUR_FINANCE
+        if (role != Role.ADMIN && role != Role.DIRECTEUR && role != Role.FINANCE && role != Role.COORDINATEUR_FINANCE
                 && role != Role.CHEF_RECETTES && role != Role.CHEF_SITE) {
             throw ApiException.forbidden("auth.forbidden");
         }
@@ -123,7 +126,7 @@ public class AccountingService {
 
     private void requireAccountant(Actor actor) {
         Role role = actor.role();
-        if (role != Role.ADMIN && role != Role.FINANCE && role != Role.COORDINATEUR_FINANCE
+        if (role != Role.ADMIN && role != Role.DIRECTEUR && role != Role.FINANCE && role != Role.COORDINATEUR_FINANCE
                 && role != Role.CHEF_RECETTES) {
             throw ApiException.forbidden("auth.forbidden");
         }
@@ -961,7 +964,7 @@ public class AccountingService {
     @Transactional
     public List<ExpenseView> createExpense(Actor actor, ExpenseRequest request) {
         requireAccountant(actor);
-        validateExpense(request);
+        validateExpense(actor, request);
         BigDecimal ht = money(request.amountHt());
         BigDecimal vat = money(request.vatAmount());
         LocalDate date = request.businessDate() == null ? LocalDate.now(clock) : request.businessDate();
@@ -986,7 +989,7 @@ public class AccountingService {
     @Transactional
     public List<ExpenseView> updateExpense(Actor actor, UUID id, ExpenseRequest request) {
         requireAccountant(actor);
-        validateExpense(request);
+        validateExpense(actor, request);
         LocalDate booked = jdbc.query("select business_date from accounting_expense where id = ?",
                 (rs) -> {
                     return rs.next() ? rs.getDate(1).toLocalDate() : null;
@@ -1015,7 +1018,7 @@ public class AccountingService {
         return expenses(actor, null, null, null);
     }
 
-    private void validateExpense(ExpenseRequest request) {
+    private void validateExpense(Actor actor, ExpenseRequest request) {
         if (request == null || request.label() == null || request.label().isBlank()
                 || request.accountCode() == null || request.amountHt() == null) {
             throw ApiException.badRequest("accounting.expenseInvalid", "Dépense incomplète");
@@ -1029,6 +1032,16 @@ public class AccountingService {
         }
         if (money(request.amountHt()).signum() < 0 || money(request.vatAmount()).signum() < 0) {
             throw ApiException.badRequest("accounting.amountInvalid", "Montant invalide");
+        }
+        String category = request.category() == null ? "AUTRE" : request.category().trim().toUpperCase();
+        if (!STANDARD_EXPENSE_CATEGORIES.contains(category)) {
+            Role role = actor.role();
+            if (role != Role.ADMIN && role != Role.DIRECTEUR && role != Role.COORDINATEUR_FINANCE) {
+                throw ApiException.forbidden("auth.forbidden");
+            }
+            if (category.isBlank() || category.length() > 24) {
+                throw ApiException.badRequest("accounting.expenseInvalid", "Catégorie invalide");
+            }
         }
     }
 

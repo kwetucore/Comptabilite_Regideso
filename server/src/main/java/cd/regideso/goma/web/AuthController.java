@@ -214,7 +214,7 @@ public class AuthController {
                 principal.siteName(),
                 principal.role().canBill(),
                 principal.role().canCollect(),
-                principal.role() == Role.ADMIN,
+                principal.role() == Role.ADMIN || principal.role() == Role.DIRECTEUR,
                 user.mustChangePassword(),
                 user.totpEnabled(),
                 props.idleMinutes());

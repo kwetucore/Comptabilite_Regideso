@@ -4,11 +4,13 @@ import type { Site, UserAccount } from "../../app/api";
 import { errorText } from "../../app/errors";
 import { date, initials, timeOfDay } from "../../app/format";
 import { useAppI18n } from "../../app/i18n";
+import { useToast } from "../../app/toast";
 import { Alert, Badge, Button, Card, Field, Input, Modal, PageTitle, Select, Table } from "../../app/ui";
 
 /** Rôles proposés à l'administrateur (cf. domain/Role.java). */
 const ROLES = [
   "ADMIN",
+  "DIRECTEUR",
   "CAISSIER",
   "CHEF_SITE",
   "CHEF_RECETTES",
@@ -85,6 +87,7 @@ function ActionIcon({
  */
 export default function Users({ sites, siteId }: { sites: Site[]; siteId?: string }) {
   const { t, lang } = useAppI18n();
+  const toast = useToast();
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -114,6 +117,13 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (notice) {
+      toast.success(notice);
+      setNotice("");
+    }
+  }, [notice, toast]);
 
   const openEdit = (user: UserAccount) => {
     setNotice("");
@@ -243,7 +253,6 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
       />
 
       {failure && <Alert tone="danger">{failure}</Alert>}
-      {notice && <Alert tone="success">{notice}</Alert>}
 
       <Card bodyClassName="pt-2">
         <Table
