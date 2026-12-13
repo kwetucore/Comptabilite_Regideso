@@ -356,8 +356,12 @@ export default function Accounting({
   const { t, lang } = useAppI18n();
   const { user, logout } = useSession();
   const initial = currentPeriod();
+  // Tous les rôles comptables voient et manipulent la même chose : la
+  // comptabilité n'est pas cloisonnée par rôle au-delà de l'accès global.
   const canEdit = user
-    ? ["ADMIN", "FINANCE", "COORDINATEUR_FINANCE", "CHEF_RECETTES"].includes(user.role)
+    ? ["ADMIN", "DIRECTEUR", "CHEF_SITE", "CHEF_RECETTES", "FINANCE", "COORDINATEUR_FINANCE"].includes(
+        user.role,
+      )
     : false;
   const canManageExpenseCategories = user
     ? ["ADMIN", "DIRECTEUR", "COORDINATEUR_FINANCE"].includes(user.role)

@@ -30,7 +30,27 @@ type EditForm = {
   password: string;
 };
 
+type CreateForm = {
+  username: string;
+  fullName: string;
+  email: string;
+  role: string;
+  siteId: string;
+  active: boolean;
+  password: string;
+};
+
 const emptyForm: EditForm = {
+  fullName: "",
+  email: "",
+  role: "CAISSIER",
+  siteId: "",
+  active: true,
+  password: "",
+};
+
+const emptyCreateForm: CreateForm = {
+  username: "",
   fullName: "",
   email: "",
   role: "CAISSIER",
@@ -95,6 +115,8 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState<UserAccount | null>(null);
   const [form, setForm] = useState<EditForm>(emptyForm);
+  const [creating, setCreating] = useState(false);
+  const [createForm, setCreateForm] = useState<CreateForm>(emptyCreateForm);
   const [pending, setPending] = useState<{
     kind: "password" | "totp" | "deactivate";
     user: UserAccount;
@@ -140,6 +162,38 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
   };
 
   const needsSite = SITE_ROLES.includes(form.role);
+  const createNeedsSite = SITE_ROLES.includes(createForm.role);
+
+  const openCreate = () => {
+    setNotice("");
+    setFailure("");
+    setCreateForm(emptyCreateForm);
+    setCreating(true);
+  };
+
+  const create = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setFailure("");
+    try {
+      const created = await api.admin.createUser({
+        username: createForm.username.trim(),
+        fullName: createForm.fullName,
+        email: createForm.email.trim() || null,
+        role: createForm.role,
+        siteId: createForm.siteId || null,
+        password: createForm.password.trim() || null,
+        active: createForm.active,
+      });
+      setUsers((current) => [created, ...current]);
+      setCreating(false);
+      setNotice(t.admin.userSaved);
+    } catch (error) {
+      setFailure(errorText(error, t));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   // Le sélecteur de site de l'en-tête restreint la liste aux comptes du site.
   const visible = siteId ? users.filter((row) => row.siteId === siteId) : users;
@@ -246,9 +300,14 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
         title={t.admin.users}
         subtitle={t.admin.usersHint}
         actions={
-          <Button variant="secondary" size="sm" loading={loading} onClick={() => void load()}>
-            {t.common.refresh}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" loading={loading} onClick={() => void load()}>
+              {t.common.refresh}
+            </Button>
+            <Button size="sm" onClick={openCreate}>
+              {t.admin.newUser}
+            </Button>
+          </div>
         }
       />
 
@@ -459,6 +518,104 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
               type="checkbox"
               checked={form.active}
               onChange={(event) => setForm({ ...form, active: event.target.checked })}
+            />
+            {t.admin.active}
+          </label>
+        </form>
+      </Modal>
+
+      <Modal
+        open={creating}
+        title={t.admin.newUserTitle}
+        onClose={() => {
+          if (!busy) setCreating(false);
+        }}
+        footer={
+          <>
+            <Button variant="secondary" disabled={busy} onClick={() => setCreating(false)}>
+              {t.common.cancel}
+            </Button>
+            <Button type="submit" form="user-create-form" loading={busy}>
+              {t.common.save}
+            </Button>
+          </>
+        }
+      >
+        <form id="user-create-form" onSubmit={create} className="space-y-4">
+          {failure && <Alert tone="danger">{failure}</Alert>}
+
+          <Field label={t.admin.username}>
+            <Input
+              value={createForm.username}
+              onChange={(event) => setCreateForm({ ...createForm, username: event.target.value })}
+              required
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </Field>
+
+          <Field label={t.admin.fullName}>
+            <Input
+              value={createForm.fullName}
+              onChange={(event) => setCreateForm({ ...createForm, fullName: event.target.value })}
+              required
+            />
+          </Field>
+
+          <Field label={t.admin.email} hint={t.login.username}>
+            <Input
+              type="email"
+              value={createForm.email}
+              onChange={(event) => setCreateForm({ ...createForm, email: event.target.value })}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </Field>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t.admin.role}>
+              <Select
+                value={createForm.role}
+                onChange={(event) => setCreateForm({ ...createForm, role: event.target.value })}
+              >
+                {ROLES.map((role) => (
+                  <option key={role} value={role}>
+                    {t.roles[role]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+
+            <Field label={t.common.site} hint={createNeedsSite ? undefined : t.admin.siteHint}>
+              <Select
+                value={createForm.siteId}
+                onChange={(event) => setCreateForm({ ...createForm, siteId: event.target.value })}
+                required={createNeedsSite}
+              >
+                <option value="">—</option>
+                {sites.map((site) => (
+                  <option key={site.id} value={site.id}>
+                    {site.code} · {site.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+
+          <Field label={t.admin.password} hint={t.admin.passwordGenerated}>
+            <Input
+              type="password"
+              value={createForm.password}
+              onChange={(event) => setCreateForm({ ...createForm, password: event.target.value })}
+              autoComplete="new-password"
+            />
+          </Field>
+
+          <label className="flex items-center gap-2 text-[0.86rem] text-ink-600">
+            <input
+              type="checkbox"
+              checked={createForm.active}
+              onChange={(event) => setCreateForm({ ...createForm, active: event.target.checked })}
             />
             {t.admin.active}
           </label>
