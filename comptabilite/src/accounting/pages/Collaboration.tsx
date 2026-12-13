@@ -118,7 +118,6 @@ export function Approvals() {
       {notice && <Alert tone="success">{notice}</Alert>}
 
       <Card
-        subtitle={t.collab.approvalsHint}
         actions={
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" loading={loading} onClick={() => void load()}>
@@ -141,13 +140,15 @@ export function Approvals() {
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.74rem] font-medium transition ${
                 filter === chip.key
                   ? "border-brand-600 bg-brand-600 text-white"
-                  : "border-line bg-white text-ink-600 hover:bg-sand-50"
+                  : "border-line bg-white text-ink-600 hover:bg-sand-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
               }`}
             >
               {chip.label}
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[0.66rem] tabular-nums ${
-                  filter === chip.key ? "bg-white/20 text-white" : "bg-sand-100 text-ink-500"
+                  filter === chip.key
+                    ? "bg-white/20 text-white"
+                    : "bg-sand-100 text-ink-500 dark:bg-neutral-800 dark:text-neutral-400"
                 }`}
               >
                 {chip.count}

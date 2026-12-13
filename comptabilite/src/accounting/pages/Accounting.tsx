@@ -1705,26 +1705,30 @@ export default function Accounting({
         subtitle={
           tab === "overview"
             ? `${periodText} · ${scopeText} — ${t.accounting.subtitle}`
-            : t.accounting.subtitle
+            : tab === "approvals"
+              ? t.collab.approvalsHint
+              : t.accounting.subtitle
         }
         meta={undefined}
         actions={
-          <Button variant="secondary" size="sm" loading={loading} onClick={() => void load()}>
-            <svg
-              viewBox="0 0 24 24"
-              className="h-3.5 w-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20 11a8 8 0 1 0-2.6 5.9" />
-              <path d="M20 4.5V11h-6.3" />
-            </svg>
-            {t.common.refresh}
-          </Button>
+          tab === "approvals" ? undefined : (
+            <Button variant="secondary" size="sm" loading={loading} onClick={() => void load()}>
+              <svg
+                viewBox="0 0 24 24"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 11a8 8 0 1 0-2.6 5.9" />
+                <path d="M20 4.5V11h-6.3" />
+              </svg>
+              {t.common.refresh}
+            </Button>
+          )
         }
       />
         </div>
