@@ -61,7 +61,7 @@ export const fr = {
     sitesHeading: "Sites de service",
     desksHeading: "Guichets",
     rights: "Tous droits réservés.",
-    currency: "Les montants sont exprimés en francs congolais (CDF).",
+    currency: "Les montants sont exprimés en francs congolais (FC).",
   },
 
   sites: [

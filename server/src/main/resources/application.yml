@@ -48,7 +48,7 @@ spring:
 app:
   # Fuseau horaire des opérations de caisse (heure de Goma, UTC+2).
   timezone: Africa/Lubumbashi
-  currency: CDF
+  currency: FC
   # Données de démonstration : abonnés, relevés et encaissements fictifs.
   # À passer à false en production.
   demo-data: ${DEMO_DATA:true}

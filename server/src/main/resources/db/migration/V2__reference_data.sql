@@ -8,7 +8,7 @@ insert into service_site (code, name, address, phone) values
   ('KAR', 'Karisimbi',     'Karisimbi, Goma',                      null),
   ('BCE', 'Bureau central','Bureau central, Goma',                 null);
 
--- Grille publiée par la REGIDESO (CDF/m³), facturation par tranches
+-- Grille publiée par la REGIDESO (FC/m³), facturation par tranches
 -- marginales : 1–10 m³, 11–25 m³, 26–40 m³, au-delà de 40 m³.
 -- À faire valider par la direction avant toute exploitation commerciale.
 with t as (

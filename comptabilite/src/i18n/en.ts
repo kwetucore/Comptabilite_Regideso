@@ -62,7 +62,7 @@ export const en: Dictionary = {
     sitesHeading: "Service sites",
     desksHeading: "Counters",
     rights: "All rights reserved.",
-    currency: "Amounts are stated in Congolese francs (CDF).",
+    currency: "Amounts are stated in Congolese francs (FC).",
   },
 
   sites: [

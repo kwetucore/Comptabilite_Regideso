@@ -2149,7 +2149,7 @@ export default function Accounting({
                     <thead className="bg-[#F7F9FB] text-[0.74rem] uppercase tracking-[0.06em] text-ink-400 dark:bg-neutral-800 dark:text-neutral-400">
                       <tr>
                         <th className="px-4 py-2 text-left font-semibold">{lang === "en" ? "Amount" : "Montant"}</th>
-                        <th className="px-4 py-2 text-right font-semibold">CDF</th>
+                        <th className="px-4 py-2 text-right font-semibold">FC</th>
                         <th className="px-4 py-2 text-right font-semibold">USD</th>
                       </tr>
                     </thead>
@@ -2172,7 +2172,7 @@ export default function Accounting({
                     </tbody>
                   </table>
                   <p className="border-t border-line bg-[#F7F9FB] px-4 py-2 text-[0.74rem] text-ink-400 dark:bg-neutral-800 dark:border-neutral-700">
-                    1 USD = {number(usdRate, lang, 2)} CDF
+                    1 USD = {number(usdRate, lang, 2)} FC
                   </p>
                 </div>
               ) : (
@@ -3918,7 +3918,7 @@ export default function Accounting({
                     required
                   />
                   <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[0.72rem] font-semibold text-ink-400">
-                    CDF
+                    FC
                   </span>
                 </div>
               </Field>

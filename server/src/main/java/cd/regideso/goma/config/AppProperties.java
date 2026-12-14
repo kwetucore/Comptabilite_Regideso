@@ -28,7 +28,7 @@ public record AppProperties(
             timezone = "Africa/Lubumbashi";
         }
         if (currency == null || currency.isBlank()) {
-            currency = "CDF";
+            currency = "FC";
         }
         if (allowedOrigins == null) {
             allowedOrigins = List.of();

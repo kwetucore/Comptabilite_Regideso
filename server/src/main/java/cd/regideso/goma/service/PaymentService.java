@@ -85,7 +85,7 @@ public class PaymentService {
         }
         if (amount.compareTo(balance) > 0) {
             throw ApiException.badRequest("payment.overpay",
-                    "Le montant dépasse le solde de " + balance.toPlainString() + " CDF");
+                    "Le montant dépasse le solde de " + balance.toPlainString() + " FC");
         }
 
         String method = methodOf(request.method());
@@ -97,7 +97,7 @@ public class PaymentService {
         invoices.addPayment(invoice.id(), amount);
 
         audit.log(actor, "ENCAISSEMENT", "payment", paymentId,
-                receiptNumber + " — " + amount.toPlainString() + " CDF sur " + invoice.number()
+                receiptNumber + " — " + amount.toPlainString() + " FC sur " + invoice.number()
                         + " (" + invoice.subscriberReference() + ")");
 
         return payments.receipt(paymentId).orElseThrow(() -> ApiException.notFound("receipt.notFound"));

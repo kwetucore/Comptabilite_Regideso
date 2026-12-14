@@ -13,7 +13,7 @@ export function money(value: number | null | undefined, lang: Lang = "fr"): stri
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
-  return lang === "en" ? `CDF ${formatted}` : `${formatted} CDF`;
+  return lang === "en" ? `FC ${formatted}` : `${formatted} FC`;
 }
 
 export function number(value: number | null | undefined, lang: Lang = "fr", digits = 2): string {

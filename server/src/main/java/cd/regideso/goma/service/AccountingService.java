@@ -713,7 +713,7 @@ public class AccountingService {
                         """, site, date, money(request.amount()), emptyToNull(request.bank()),
                 emptyToNull(request.reference()), actor.id());
         audit.log(actor, "VERSEMENT_BANQUE", "accounting_deposit", site + "@" + date,
-                request.amount().toPlainString() + " CDF");
+                request.amount().toPlainString() + " FC");
         return deposits(actor, null, 50);
     }
 
@@ -753,7 +753,7 @@ public class AccountingService {
                 money(request.defaultAmount()), money(request.vatRate()));
         audit.log(actor, "PRESTATION_ENREGISTREE", "accounting_charge", code,
                 (request.label() == null ? code : request.label().trim()) + " — "
-                        + money(request.defaultAmount()).toPlainString() + " CDF");
+                        + money(request.defaultAmount()).toPlainString() + " FC");
         return charges(actor);
     }
 
@@ -788,7 +788,7 @@ public class AccountingService {
             throw ApiException.notFound("accounting.chargeNotFound");
         }
         audit.log(actor, "PRESTATION_MODIFIEE", "accounting_charge", code,
-                label + " — " + money(request.defaultAmount()).toPlainString() + " CDF");
+                label + " — " + money(request.defaultAmount()).toPlainString() + " FC");
         return charges(actor);
     }
 
@@ -852,7 +852,7 @@ public class AccountingService {
                         """, caliber.trim(), money(request.monthlyAmount()), money(request.vatRate()),
                 request.active());
         audit.log(actor, "LOYER_COMPTEUR_PARAMETRE", "accounting_setting", caliber.trim(),
-                money(request.monthlyAmount()).toPlainString() + " CDF/mois — "
+                money(request.monthlyAmount()).toPlainString() + " FC/mois — "
                         + (request.active() ? "actif" : "inactif"));
         return rentals(actor);
     }
@@ -931,7 +931,7 @@ public class AccountingService {
             total = total.add(amount);
         }
         audit.log(actor, "PENALITES_EMISES", "accounting_penalty", y + "-" + m,
-                applied + " pénalité(s), " + total.toPlainString() + " CDF");
+                applied + " pénalité(s), " + total.toPlainString() + " FC");
         return new PenaltyResult(applied, money(total), MONTH_KEY.format(YearMonth.of(y, m)));
     }
 
@@ -982,7 +982,7 @@ public class AccountingService {
                 ht, vat, ht.add(vat), emptyToNull(request.reference()),
                 Boolean.TRUE.equals(request.paid()), paidFrom, actor.id());
         audit.log(actor, "DEPENSE_ENREGISTREE", "accounting_expense", request.accountCode(),
-                request.label() + " — " + ht.toPlainString() + " CDF");
+                request.label() + " — " + ht.toPlainString() + " FC");
         return expenses(actor, null, null, null);
     }
 
@@ -1014,7 +1014,7 @@ public class AccountingService {
                 ht, vat, ht.add(vat), emptyToNull(request.reference()),
                 Boolean.TRUE.equals(request.paid()), paidFrom, id);
         audit.log(actor, "DEPENSE_MODIFIEE", "accounting_expense", String.valueOf(id),
-                request.label() + " — " + ht.add(vat).toPlainString() + " CDF");
+                request.label() + " — " + ht.add(vat).toPlainString() + " FC");
         return expenses(actor, null, null, null);
     }
 
@@ -1128,7 +1128,7 @@ public class AccountingService {
                 money(request.cost()), residual, request.usefulLifeYears(),
                 request.accountCode() == null ? "2410" : request.accountCode());
         audit.log(actor, "IMMOBILISATION_ENREGISTREE", "accounting_asset", code,
-                request.label() + " — " + request.cost().toPlainString() + " CDF");
+                request.label() + " — " + request.cost().toPlainString() + " FC");
         return assets(actor);
     }
 
@@ -1323,7 +1323,7 @@ public class AccountingService {
                     money(line.debit()), money(line.credit()));
         }
         audit.log(actor, "ECRITURE_DIVERSE", "accounting_entry", document,
-                request.label() + " — " + debit.toPlainString() + " CDF");
+                request.label() + " — " + debit.toPlainString() + " FC");
         return entries(actor, null, null);
     }
 
@@ -1894,7 +1894,7 @@ public class AccountingService {
                 request.accountCode(), request.label().trim(), ht, vat, total,
                 emptyToNull(request.reference()), actor.id());
         audit.log(actor, "FACTURE_FOURNISSEUR", "accounting_supplier_invoice",
-                request.number().trim(), supplier.get(0) + " — " + total.toPlainString() + " CDF");
+                request.number().trim(), supplier.get(0) + " — " + total.toPlainString() + " FC");
         return supplierInvoices(actor, null, null, null);
     }
 
@@ -2006,7 +2006,7 @@ public class AccountingService {
         }
         if (amount.compareTo(balance) > 0) {
             throw ApiException.badRequest("accounting.supplierPaymentTooHigh",
-                    "Le règlement dépasse le solde de " + balance.toPlainString() + " CDF");
+                    "Le règlement dépasse le solde de " + balance.toPlainString() + " FC");
         }
         LocalDate date = request.businessDate() == null ? LocalDate.now(clock) : request.businessDate();
         requireOpenPeriod(date.getYear(), date.getMonthValue());
@@ -2023,7 +2023,7 @@ public class AccountingService {
         jdbc.update("update accounting_supplier_invoice set paid_amount = paid_amount + ? where id = ?",
                 amount, id);
         audit.log(actor, "REGLEMENT_FOURNISSEUR", "accounting_supplier_invoice", String.valueOf(id),
-                amount.toPlainString() + " CDF");
+                amount.toPlainString() + " FC");
         return supplierInvoices(actor, null, null, null);
     }
 

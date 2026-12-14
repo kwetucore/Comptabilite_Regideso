@@ -168,7 +168,7 @@ public class BillingService {
 
         audit.log(actor, "FACTURATION_LANCEE", "invoice", year + "-" + month,
                 issued + " facture(s) émise(s), " + skipped + " ignorée(s), total "
-                        + total.toPlainString() + " CDF");
+                        + total.toPlainString() + " FC");
 
         int withoutReading = readingService
                 .pending(actor, siteFilter, year, month).size();

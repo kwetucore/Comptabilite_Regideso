@@ -36,7 +36,7 @@ create table tariff (
   effective_from date         not null,
   fixed_fee      numeric(14, 2) not null default 0,
   vat_rate       numeric(5, 2)  not null default 0,
-  currency       char(3)        not null default 'CDF',
+  currency       char(3)        not null default 'FC',
   active         boolean        not null default true,
   created_at     timestamptz    not null default now(),
   constraint tariff_category check (category in ('MENAGE', 'COMMERCE', 'INSTITUTION', 'BORNE_FONTAINE')),
