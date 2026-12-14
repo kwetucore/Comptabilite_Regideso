@@ -12,6 +12,7 @@ import {
   BorderStyle,
   WidthType,
   TableLayoutType,
+  UnderlineType,
 } from "docx";
 import { useSession } from "./session";
 
@@ -79,11 +80,11 @@ export function Report({
         />
       </div>
 
-      <div style={{ marginRight: "2.3cm" }}>
-        <p style={{ fontSize: "11px", fontWeight: 700, color: "#000", margin: 0 }}>
+      <div style={{ marginRight: "2.3cm", textAlign: "center" }}>
+        <p style={{ fontSize: "12px", fontWeight: 700, color: "#000", margin: "0 0 4px", textTransform: "uppercase" }}>
           RÉGIE DE DISTRIBUTION D'EAU
         </p>
-        <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "4px 0 2px", textTransform: "uppercase" }}>{title}</h1>
+        <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>{title}</h1>
         {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 10px" }}>{subtitle}</p>}
       </div>
 
@@ -91,16 +92,16 @@ export function Report({
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "2px 24px" }}>
           {meta.map((item, index) => (
             <div key={index} style={{ display: "flex", gap: "6px", fontSize: "9px", lineHeight: 1.4 }}>
-              <span style={{ fontWeight: 700, color: "#000" }}>{item.label} :</span>
+              <span style={{ fontWeight: 700, color: "#000", textDecoration: "underline" }}>{item.label} :</span>
               <span style={{ color: "#000" }}>{item.value}</span>
             </div>
           ))}
           <div style={{ display: "flex", gap: "6px", fontSize: "9px", lineHeight: 1.4 }}>
-            <span style={{ fontWeight: 700, color: "#000" }}>Établi par :</span>
+            <span style={{ fontWeight: 700, color: "#000", textDecoration: "underline" }}>Établi par :</span>
             <span style={{ color: "#000" }}>{user?.fullName ?? "—"}</span>
           </div>
           <div style={{ display: "flex", gap: "6px", fontSize: "9px", lineHeight: 1.4 }}>
-            <span style={{ fontWeight: 700, color: "#000" }}>Date et heure :</span>
+            <span style={{ fontWeight: 700, color: "#000", textDecoration: "underline" }}>Date et heure :</span>
             <span style={{ color: "#000" }}>{dateStr} · {timeStr}</span>
           </div>
         </div>
@@ -222,7 +223,7 @@ export async function downloadReportAsWord(data: ReportExportData) {
               right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
             },
             children: [
-              new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: companyName, bold: true, size: 22, color: "000000", font: "Arial" })] }),
+              new Paragraph({ spacing: { after: 0 }, children: [] }),
             ],
           }),
           new TableCell({
@@ -285,7 +286,7 @@ export async function downloadReportAsWord(data: ReportExportData) {
                     children: [
                       new Paragraph({
                         spacing: { before: 20, after: 20 },
-                        children: [new TextRun({ text: item.label + " :", bold: true, size: 18, color: "000000", font: "Arial" })],
+                        children: [new TextRun({ text: item.label + " :", bold: true, size: 18, color: "000000", font: "Arial", underline: { type: UnderlineType.SINGLE } })],
                       }),
                     ],
                   }),
@@ -322,13 +323,11 @@ export async function downloadReportAsWord(data: ReportExportData) {
         },
         children: [
           headerTable,
-          new Paragraph({ spacing: { before: 60, after: 40 }, children: [] }),
-          new Paragraph({
-            spacing: { before: 0, after: 20 },
-            children: [new TextRun({ text: data.title.toUpperCase(), bold: true, size: 26, color: "000000", font: "Arial" })],
-          }),
+          new Paragraph({ spacing: { before: 60, after: 20 }, children: [] }),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: companyName, bold: true, size: 22, color: "000000", font: "Arial" })] }),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: data.title.toUpperCase(), bold: true, size: 26, color: "000000", font: "Arial" })] }),
           ...(data.subtitle
-            ? [new Paragraph({ spacing: { after: 100 }, children: [new TextRun({ text: data.subtitle, size: 18, color: "000000", font: "Arial" })] })]
+            ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 100 }, children: [new TextRun({ text: data.subtitle, size: 18, color: "000000", font: "Arial" })] })]
             : []),
           new Paragraph({ spacing: { before: 40, after: 40 }, children: [] }),
           ...(summaryTable ? [summaryTable] : []),
