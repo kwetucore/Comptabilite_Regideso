@@ -365,6 +365,21 @@ export function Messages() {
   }, []);
 
   useEffect(() => {
+    if (!activeId) return;
+    const timer = setInterval(() => {
+      void (async () => {
+        try {
+          setThread(await api.collab.thread(activeId));
+          setConversations(await api.collab.conversations());
+        } catch {
+          // ignore transient polling errors
+        }
+      })();
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [activeId]);
+
+  useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
   }, [thread]);
 
