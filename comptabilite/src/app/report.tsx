@@ -61,34 +61,22 @@ export function Report({
   });
 
   return (
-    <div id={id} className="report-print" style={{ position: "relative", fontFamily: "Arial, Helvetica, sans-serif", color: "#000" }}>
-      <div
-        className="report-logo-corner"
-        style={{
-          position: "absolute",
-          top: "0.86cm",
-          right: "0",
-          width: "1.97cm",
-          textAlign: "right",
-        }}
-      >
+    <div id={id} className="report-print" style={{ fontFamily: "Arial, Helvetica, sans-serif", color: "#000", textAlign: "center" }}>
+      <div style={{ marginBottom: "6px" }}>
         <img
           src="/regideso-logo.png"
           alt="REGIDESO"
           style={{ width: "1.97cm", height: "1.3cm", objectFit: "contain" }}
         />
       </div>
+      <p style={{ fontSize: "11px", fontWeight: 700, color: "#000", margin: "0 0 4px", textTransform: "uppercase" }}>
+        Régie de Distribution d'Eau
+      </p>
+      <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>{title}</h1>
+      {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 10px" }}>{subtitle}</p>}
 
-      <div style={{ marginRight: "2.3cm" }}>
-        <p style={{ fontSize: "11px", fontWeight: 700, color: "#000", margin: "0 0 4px", textTransform: "uppercase" }}>
-          Régie de Distribution d'Eau
-        </p>
-        <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>{title}</h1>
-        {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 10px" }}>{subtitle}</p>}
-      </div>
-
-      <div style={{ marginRight: "2.3cm", marginBottom: "12px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "2px 24px" }}>
+      <div style={{ textAlign: "left", marginBottom: "12px" }}>
+        <div style={{ marginRight: "2.3cm", display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "2px 24px" }}>
           <div style={{ display: "flex", gap: "6px", fontSize: "9px", lineHeight: 1.4 }}>
             <span style={{ fontWeight: 700, color: "#000" }}>Société :</span>
             <span style={{ color: "#000" }}>Régie de Distribution d'Eau</span>
@@ -203,53 +191,6 @@ export async function downloadReportAsWord(data: ReportExportData) {
     ? new ImageRun({ data: logoBuffer, transformation: { width: 74, height: 49 }, type: "png" })
     : null;
 
-  const headerTable = new Table({
-    width: { size: contentWidth, type: WidthType.DXA },
-    columnWidths: [contentWidth - 900, 900],
-    borders: {
-      top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-      bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-      left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-      right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-      insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-      insideVertical: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-    },
-    rows: [
-      new TableRow({
-        children: [
-          new TableCell({
-            width: { size: contentWidth - 900, type: WidthType.DXA },
-            borders: {
-              top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-              bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-              left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-              right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-            },
-            children: [
-              new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: "Régie de Distribution d'Eau", bold: true, size: 22, color: "000000", font: "Arial" })] }),
-            ],
-          }),
-          new TableCell({
-            width: { size: 900, type: WidthType.DXA },
-            borders: {
-              top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-              bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-              left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-              right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
-            },
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.RIGHT,
-                spacing: { before: 0, after: 0 },
-                children: logoImage ? [logoImage] : [],
-              }),
-            ],
-          }),
-        ],
-      }),
-    ],
-  });
-
   const summaryRows: { label: string; value: string }[] = data.summary ?? [];
   if (data.site && !summaryRows.some((r) => r.label === "SITE")) {
     summaryRows.unshift({ label: "SITE", value: data.site });
@@ -328,12 +269,9 @@ export async function downloadReportAsWord(data: ReportExportData) {
           },
         },
         children: [
-          headerTable,
-          new Paragraph({ spacing: { before: 60, after: 40 }, children: [] }),
-          new Paragraph({
-            spacing: { before: 0, after: 20 },
-            children: [new TextRun({ text: data.title.toUpperCase(), bold: true, size: 26, color: "000000", font: "Arial" })],
-          }),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: logoImage ? [logoImage] : [] }),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: "Régie de Distribution d'Eau", bold: true, size: 22, color: "000000", font: "Arial" })] }),
+          new Paragraph({ spacing: { before: 20, after: 20 }, children: [new TextRun({ text: data.title.toUpperCase(), bold: true, size: 26, color: "000000", font: "Arial" })] }),
           ...(data.subtitle
             ? [new Paragraph({ spacing: { after: 100 }, children: [new TextRun({ text: data.subtitle, size: 18, color: "000000", font: "Arial" })] })]
             : []),
