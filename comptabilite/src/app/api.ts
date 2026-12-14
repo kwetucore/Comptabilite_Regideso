@@ -52,10 +52,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(response.status, code, message);
   }
 
-  if (response.status === 204) {
+  const contentType = response.headers.get("content-type") || "";
+  const contentLength = response.headers.get("content-length");
+  if (response.status === 204 || contentLength === "0" || !contentType.includes("application/json")) {
     return undefined as T;
   }
-  return (await response.json()) as T;
+  const text = await response.text();
+  if (!text.trim()) return undefined as T;
+  return JSON.parse(text) as T;
 }
 
 const post = <T>(path: string, body?: unknown) =>

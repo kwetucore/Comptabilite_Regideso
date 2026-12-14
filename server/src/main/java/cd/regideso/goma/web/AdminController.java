@@ -68,9 +68,10 @@ public class AdminController {
     }
 
     @DeleteMapping("/admin/users/{id}")
-    public void deactivateUser(@AuthenticationPrincipal AppUserPrincipal principal,
-                               @PathVariable UUID id) {
+    public ResponseEntity<Void> deactivateUser(@AuthenticationPrincipal AppUserPrincipal principal,
+                                             @PathVariable UUID id) {
         service.deactivateUser(Actor.from(principal), id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/admin/tariffs")
@@ -85,9 +86,10 @@ public class AdminController {
     }
 
     @DeleteMapping("/admin/tariffs/{id}")
-    public void deactivateTariff(@AuthenticationPrincipal AppUserPrincipal principal,
-                                 @PathVariable UUID id) {
+    public ResponseEntity<Void> deactivateTariff(@AuthenticationPrincipal AppUserPrincipal principal,
+                                                 @PathVariable UUID id) {
         service.deactivateTariff(Actor.from(principal), id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/admin/audit")
