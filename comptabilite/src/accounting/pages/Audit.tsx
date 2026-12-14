@@ -5,13 +5,14 @@ import { errorText } from "../../app/errors";
 import { date, initials, timeOfDay, today } from "../../app/format";
 import { useAppI18n } from "../../app/i18n";
 import { Alert, Badge, Button, Card, Field, Input, Select, Table } from "../../app/ui";
+import { downloadReportAsWord } from "../../app/report";
 import type { Tone } from "../../app/ui";
 import { auditActionLabel, auditEntityLabel } from "../i18nData";
 
 const PAGE_SIZE = 50;
 
 /** "all" : aucune borne ; "day" : une seule journée ; "range" : Du/Au. */
-type Mode = "all" | "day" | "range";
+type Mode = "all" | "day" | "range" | "month";
 
 type Filters = {
   q: string;
@@ -19,6 +20,7 @@ type Filters = {
   actor: string;
   mode: Mode;
   day: string;
+  month: string;
   from: string;
   to: string;
 };
@@ -29,6 +31,7 @@ const emptyFilters: Filters = {
   actor: "",
   mode: "all",
   day: "",
+  month: "",
   from: "",
   to: "",
 };
@@ -51,6 +54,14 @@ function isoDay(value: Date): string {
 function bounds(filters: Filters): { from?: string; to?: string } {
   if (filters.mode === "day" && filters.day) {
     return { from: filters.day, to: filters.day };
+  }
+  if (filters.mode === "month" && filters.month) {
+    const [year, month] = filters.month.split("-").map(Number);
+    if (!year || !month) return {};
+    const first = `${filters.month}-01`;
+    const lastDay = new Date(year, month, 0).getDate();
+    const last = `${filters.month}-${String(lastDay).padStart(2, "0")}`;
+    return { from: first, to: last };
   }
   if (filters.mode === "range") {
     return { from: filters.from || undefined, to: filters.to || undefined };
@@ -119,16 +130,26 @@ export default function Audit() {
   const query = useMemo(() => queryOf(filters), [filters]);
 
   const dayLabel = useMemo(() => {
-    if (filters.mode !== "day" || !filters.day) return "";
-    const parsed = new Date(`${filters.day}T12:00:00`);
-    if (Number.isNaN(parsed.getTime())) return "";
-    return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "fr-FR", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(parsed);
-  }, [filters.mode, filters.day, lang]);
+    if (filters.mode === "day" && filters.day) {
+      const parsed = new Date(`${filters.day}T12:00:00`);
+      if (Number.isNaN(parsed.getTime())) return "";
+      return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(parsed);
+    }
+    if (filters.mode === "month" && filters.month) {
+      const parsed = new Date(`${filters.month}-01T12:00:00`);
+      if (Number.isNaN(parsed.getTime())) return "";
+      return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "fr-FR", {
+        month: "long",
+        year: "numeric",
+      }).format(parsed);
+    }
+    return "";
+  }, [filters.mode, filters.day, filters.month, lang]);
 
   useEffect(() => {
     let cancelled = false;
@@ -205,17 +226,61 @@ export default function Audit() {
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+  const fetchAll = async (): Promise<AuditRow[]> => {
+    const all: AuditRow[] = [];
+    for (let index = 0; index < 50; index += 1) {
+      const data = await api.admin.audit({ page: index, size: 200, ...query });
+      all.push(...data.rows);
+      if (all.length >= data.total || data.rows.length === 0) break;
+    }
+    return all;
+  };
+
+  const exportReport = async () => {
+    setBusy(true);
+    setFailure("");
+    try {
+      const all = await fetchAll();
+      const periodLabel = dayLabel || (filters.mode === "all" ? t.admin.auditAllDates : "");
+      await downloadReportAsWord({
+        title: t.admin.audit,
+        subtitle: t.admin.auditHint,
+        summary: [
+          { label: t.admin.actor, value: filters.actor.trim() || "—" },
+          { label: t.admin.auditDateFilter, value: periodLabel || "—" },
+          { label: t.admin.auditEntries, value: String(all.length) },
+        ],
+        columns: [
+          { header: t.admin.when, weight: 16 },
+          { header: t.admin.actor, weight: 16 },
+          { header: t.admin.action, weight: 16 },
+          { header: t.admin.entity, weight: 12 },
+          { header: t.admin.detail, weight: 30 },
+          { header: t.admin.ip, weight: 10 },
+        ],
+        rows: all.map((row) => [
+          `${date(row.at, lang)} ${timeOfDay(row.at, lang)}`,
+          row.actorName ?? "—",
+          auditActionLabel(row.action, lang),
+          auditEntityLabel(row.entity, lang),
+          row.detail ?? "—",
+          row.ip ?? "—",
+        ]),
+        filename: `rapport-audit-${filters.actor.trim() || "tous"}-${filters.month || filters.day || today()}.docx`,
+      });
+    } catch (error) {
+      setFailure(errorText(error, t));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const exportCsv = async () => {
     setBusy(true);
     setFailure("");
     try {
       // L'export reprend tous les enregistrements du filtre, pas seulement la page ouverte.
-      const all: AuditRow[] = [];
-      for (let index = 0; index < 50; index += 1) {
-        const data = await api.admin.audit({ page: index, size: 200, ...query });
-        all.push(...data.rows);
-        if (all.length >= data.total || data.rows.length === 0) break;
-      }
+      const all = await fetchAll();
       const header = [
         t.admin.when,
         t.admin.actor,
@@ -243,6 +308,7 @@ export default function Audit() {
   const modeOptions: { value: Mode; label: string }[] = [
     { value: "all", label: t.admin.auditAllDates },
     { value: "day", label: t.admin.auditSingleDay },
+    { value: "month", label: t.admin.auditMonth },
     { value: "range", label: t.admin.auditRange },
   ];
 
@@ -266,6 +332,15 @@ export default function Audit() {
               onClick={() => void exportCsv()}
             >
               {t.admin.export}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={busy}
+              disabled={total === 0}
+              onClick={() => void exportReport()}
+            >
+              {t.admin.auditReport}
             </Button>
           </>
         }
@@ -391,6 +466,20 @@ export default function Audit() {
                 <Button variant="ghost" size="sm" disabled={filters.day === today()} onClick={goToday}>
                   {t.nav.today}
                 </Button>
+              </div>
+            )}
+
+            {filters.mode === "month" && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="block w-[160px]">
+                  <Input
+                    type="month"
+                    value={filters.month}
+                    onChange={update("month")}
+                    aria-label={t.admin.auditMonth}
+                    className="py-1.5 text-[0.82rem]"
+                  />
+                </span>
               </div>
             )}
 
