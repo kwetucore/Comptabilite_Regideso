@@ -85,7 +85,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <div
                 key={toast.id}
                 role="status"
-                className={`pointer-events-auto flex max-w-md items-start gap-2.5 rounded-lg border px-4 py-2.5 text-[0.84rem] shadow-xl backdrop-blur-sm ${TONE_STYLES[toast.tone]}`}
+                className={`pointer-events-auto flex max-w-md items-start gap-3 rounded-xl border px-4 py-3 text-[0.84rem] shadow-2xl backdrop-blur-sm ${TONE_STYLES[toast.tone]}`}
               >
                 <span
                   aria-hidden="true"

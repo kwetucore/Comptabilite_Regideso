@@ -246,8 +246,12 @@ export function Alert({ tone = "danger", children }: { tone?: Tone; children: Re
       </svg>
     ) : null;
   return (
-    <div role="status" className={`flex items-start gap-2.5 rounded-md border px-3.5 py-2.5 text-[0.83rem] ${TONES[tone]}`}>
-      {icon}
+    <div role="status" className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-[0.84rem] shadow-sm ${TONES[tone]}`}>
+      {icon && (
+        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-black/5 dark:bg-white/10">
+          {icon}
+        </span>
+      )}
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
