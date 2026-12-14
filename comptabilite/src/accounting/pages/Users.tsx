@@ -6,6 +6,7 @@ import { date, initials, timeOfDay } from "../../app/format";
 import { useAppI18n } from "../../app/i18n";
 import { useToast } from "../../app/toast";
 import { Alert, Badge, Button, Card, Field, Input, Modal, PageTitle, Select, Table } from "../../app/ui";
+import { downloadReportAsWord } from "../../app/report";
 
 /** Rôles proposés à l'administrateur (cf. domain/Role.java). */
 const ROLES = [
@@ -198,6 +199,75 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
   // Le sélecteur de site de l'en-tête restreint la liste aux comptes du site.
   const visible = siteId ? users.filter((row) => row.siteId === siteId) : users;
 
+  const downloadText = (name: string, content: string, type = "text/csv;charset=utf-8") => {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const csvEscape = (value: unknown) => {
+    const text = String(value ?? "");
+    return /[";\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+
+  const exportCsv = () => {
+    const header = [
+      t.admin.username,
+      t.admin.fullName,
+      t.admin.role,
+      t.common.site,
+      t.common.status,
+      t.admin.lastLogin,
+    ];
+    const lines = visible.map((row) => [
+      row.username,
+      row.fullName,
+      t.roles[row.role as keyof typeof t.roles] ?? row.role,
+      row.siteName ?? "",
+      row.active ? t.common.active : t.accounting.inactive,
+      row.lastLoginAt ? `${date(row.lastLoginAt, lang)} ${timeOfDay(row.lastLoginAt, lang)}` : "",
+    ]);
+    const content = [header, ...lines].map((row) => row.map(csvEscape).join(";")).join("\r\n");
+    downloadText(`utilisateurs-${new Date().toISOString().slice(0, 10)}.csv`, "\uFEFF" + content);
+  };
+
+  const exportReport = async () => {
+    setBusy(true);
+    setFailure("");
+    try {
+      await downloadReportAsWord({
+        title: t.admin.users,
+        subtitle: t.admin.usersHint,
+        summary: [{ label: t.admin.users, value: String(visible.length) }],
+        columns: [
+          { header: t.admin.username, weight: 22 },
+          { header: t.admin.fullName, weight: 20 },
+          { header: t.admin.role, weight: 18 },
+          { header: t.common.site, weight: 14 },
+          { header: t.common.status, weight: 12 },
+          { header: t.admin.lastLogin, weight: 14 },
+        ],
+        rows: visible.map((row) => [
+          row.username,
+          row.fullName,
+          t.roles[row.role as keyof typeof t.roles] ?? row.role,
+          row.siteName ?? "—",
+          row.active ? t.common.active : t.accounting.inactive,
+          row.lastLoginAt ? `${date(row.lastLoginAt, lang)} ${timeOfDay(row.lastLoginAt, lang)}` : "—",
+        ]),
+        filename: `utilisateurs-${new Date().toISOString().slice(0, 10)}.docx`,
+      });
+    } catch (error) {
+      setFailure(errorText(error, t));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!editing) return;
@@ -301,6 +371,12 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
         subtitle={t.admin.usersHint}
         actions={
           <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={exportCsv}>
+              {t.admin.export}
+            </Button>
+            <Button variant="secondary" size="sm" loading={busy} onClick={() => void exportReport()}>
+              {t.admin.auditReport}
+            </Button>
             <Button variant="secondary" size="sm" loading={loading} onClick={() => void load()}>
               {t.common.refresh}
             </Button>
