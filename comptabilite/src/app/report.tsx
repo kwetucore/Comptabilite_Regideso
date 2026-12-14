@@ -81,10 +81,10 @@ export function Report({
       </div>
 
       <div style={{ marginRight: "2.3cm", textAlign: "center" }}>
-        <p style={{ fontSize: "12px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>
+        <p style={{ fontSize: "14px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>
           RÉGIE DE DISTRIBUTION D'EAU
         </p>
-        <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>{title}</h1>
+        <h1 style={{ fontSize: "12px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>{title}</h1>
         {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 6px" }}>{subtitle}</p>}
       </div>
 
@@ -324,8 +324,8 @@ export async function downloadReportAsWord(data: ReportExportData) {
         children: [
           headerTable,
           new Paragraph({ spacing: { before: 60, after: 20 }, children: [] }),
-          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 10 }, children: [new TextRun({ text: companyName, bold: true, size: 22, color: "000000", font: "Arial" })] }),
-          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 10 }, children: [new TextRun({ text: data.title.toUpperCase(), bold: true, size: 26, color: "000000", font: "Arial" })] }),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 10 }, children: [new TextRun({ text: companyName, bold: true, size: 28, color: "000000", font: "Arial" })] }),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 10 }, children: [new TextRun({ text: data.title.toUpperCase(), bold: true, size: 22, color: "000000", font: "Arial" })] }),
           ...(data.subtitle
             ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: data.subtitle, size: 18, color: "000000", font: "Arial" })] })]
             : []),
