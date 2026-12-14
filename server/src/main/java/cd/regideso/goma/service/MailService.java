@@ -277,7 +277,7 @@ public class MailService {
                 Bonjour %s,
 
                 Un compte vient d'être ouvert à votre nom sur le système de facturation
-                de l'eau de REGIDESO NK.
+                de l'eau de REGIDESO.
 
                    Identifiant : %s
                    Mot de passe temporaire : %s
@@ -292,7 +292,7 @@ public class MailService {
                 Si vous n'êtes pas à l'origine de cette demande, signalez-le au service
                 informatique sans répondre à ce message.
 
-                REGIDESO NK Service de facturation de l'eau
+                REGIDESO Service de facturation de l'eau
                 """.formatted(value(fullName), username, temporaryPassword, publicUrl, idleMinutes);
     }
 
@@ -301,7 +301,7 @@ public class MailService {
                 Bonjour %s,
 
                 Une réinitialisation de votre mot de passe a été demandée pour le
-                compte « %s » du système de facturation de l'eau de REGIDESO NK.
+                compte « %s » du système de facturation de l'eau de REGIDESO.
 
                 Deux moyens, au choix.
 
@@ -318,14 +318,14 @@ public class MailService {
                 seule fois. Si vous n'avez rien demandé, ignorez ce message : votre
                 mot de passe actuel reste valable.
 
-                REGIDESO NK Service de facturation de l'eau
+                REGIDESO Service de facturation de l'eau
                 """.formatted(value(fullName), username, link, code, minutes);
     }
 
     public String test(String publicUrl) {
         return """
                 Ceci est un message de test du système de facturation de l'eau de
-                REGIDESO NK.
+                REGIDESO.
 
                 Si vous recevez ce message, l'envoi des courriels de service fonctionne :
                 invitations d'agents, réinitialisations de mot de passe et codes de

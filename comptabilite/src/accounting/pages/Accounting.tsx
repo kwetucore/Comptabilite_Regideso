@@ -1103,7 +1103,7 @@ export default function Accounting({
   const exportSupplierAging = () => {
     if (!supplierAging) return;
     const rows: (string | number)[][] = [
-      [company?.legalName ?? "REGIDESO NK", company?.taxCenter ?? ""],
+      [company?.legalName ?? "REGIDESO", company?.taxCenter ?? ""],
       [`${t.accounting.supplierAgingTitle} — ${supplierAging.asOf}`],
       [],
       [

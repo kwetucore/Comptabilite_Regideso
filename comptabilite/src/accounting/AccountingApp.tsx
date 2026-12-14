@@ -63,7 +63,7 @@ export default function AccountingApp() {
 
   useEffect(() => {
     document.title =
-      lang === "en" ? "REGIDESO NK Accounting" : "REGIDESO NK Comptabilité";
+      lang === "en" ? "REGIDESO Accounting" : "REGIDESO Comptabilité";
   }, [lang]);
 
   // Menu du compte : fermeture au clic extérieur et à Échap.
@@ -133,7 +133,7 @@ export default function AccountingApp() {
           <div className="border-b border-line bg-[#FAFBFD] px-6 py-5 text-center">
             <div className="mb-3 flex items-center justify-center gap-2.5">
               <BrandMark size="sm" />
-              <p className="eyebrow text-water-600">REGIDESO NK · {t.accounting.title}</p>
+              <p className="eyebrow text-water-600">REGIDESO · {t.accounting.title}</p>
             </div>
             <h1 className="text-[1.2rem] font-semibold text-ink-900">{t.accounting.noAccess}</h1>
           </div>
@@ -166,7 +166,7 @@ export default function AccountingApp() {
             <BrandMark size="sm" on="light" />
             <div className="min-w-0 leading-none">
               <p className="truncate text-[0.88rem] font-semibold tracking-[-0.01em] text-ink-900 dark:text-white">
-                REGIDESO NK
+                REGIDESO
               </p>
               <p className="mt-1 truncate text-[0.64rem] font-semibold tracking-[0.14em] uppercase text-ink-400 dark:text-white/60">
                 {t.accounting.title}
@@ -344,7 +344,7 @@ export default function AccountingApp() {
 
       <footer className="border-t border-line bg-white px-4 py-3 text-[0.72rem] text-ink-400 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-400 sm:px-6 lg:pl-[calc(var(--rail-w)+24px)]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2">
-          <span>REGIDESO NK · {t.accounting.title}</span>
+          <span>REGIDESO · {t.accounting.title}</span>
         </div>
       </footer>
         </div>

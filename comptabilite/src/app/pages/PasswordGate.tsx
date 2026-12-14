@@ -93,7 +93,7 @@ export default function PasswordGate() {
         <div className="border-b border-line bg-[#FAFBFD] px-6 py-5">
           <div className="mb-3 flex items-center gap-3">
             <BrandMark size="sm" />
-            <p className="eyebrow text-water-600">REGIDESO NK</p>
+            <p className="eyebrow text-water-600">REGIDESO</p>
           </div>
           <h1 className="text-[1.35rem] font-semibold text-ink-900">{t.session.changeTitle}</h1>
           <p className="mt-1.5 text-[0.84rem] leading-relaxed text-ink-600">{t.session.changeIntro}</p>

@@ -211,7 +211,7 @@ public class AccountService {
                 : app.publicUrl() + "/reinitialisation?token=" + token;
 
         try {
-            mail.send(user.email(), "Réinitialisation de votre mot de passe — REGIDESO NK",
+            mail.send(user.email(), "Réinitialisation de votre mot de passe — REGIDESO",
                     mail.passwordReset(user.fullName(), user.username(), link, code,
                             props.resetTokenMinutes()));
         } catch (ApiException ex) {
@@ -292,7 +292,7 @@ public class AccountService {
     public Dto.TotpSetup startTotp(UUID userId, String username) {
         String secret = Totp.newSecret();
         repo.storePendingTotp(userId, box.encrypt(secret));
-        return new Dto.TotpSetup(secret, Totp.provisioningUri("REGIDESO NK", username, secret));
+        return new Dto.TotpSetup(secret, Totp.provisioningUri("REGIDESO", username, secret));
     }
 
     @Transactional

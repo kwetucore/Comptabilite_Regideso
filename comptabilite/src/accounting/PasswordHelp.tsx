@@ -94,7 +94,7 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
 
   return (
     <Card
-      eyebrow={`REGIDESO NK · ${t.accounting.title}`}
+      eyebrow={`REGIDESO · ${t.accounting.title}`}
       heading={t.session.forgotTitle}
       intro={t.session.forgotIntro}
     >
@@ -200,7 +200,7 @@ export function ResetPassword({ token }: { token: string }) {
   if (done) {
     return (
       <Card
-        eyebrow={`REGIDESO NK · ${t.accounting.title}`}
+        eyebrow={`REGIDESO · ${t.accounting.title}`}
         heading={t.session.resetTitle}
         intro={t.session.resetIntro}
       >
@@ -221,7 +221,7 @@ export function ResetPassword({ token }: { token: string }) {
 
   return (
     <Card
-      eyebrow={`REGIDESO NK · ${t.accounting.title}`}
+      eyebrow={`REGIDESO · ${t.accounting.title}`}
       heading={t.session.resetTitle}
       intro={t.session.resetIntro}
     >

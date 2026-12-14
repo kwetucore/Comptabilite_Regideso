@@ -39,7 +39,7 @@ public record MailProperties(
             from = username == null ? "" : username.trim();
         }
         if (fromName == null || fromName.isBlank()) {
-            fromName = "REGIDESO NK";
+            fromName = "REGIDESO";
         }
         redirectTo = redirectTo == null || redirectTo.isBlank() ? null : redirectTo.trim();
     }

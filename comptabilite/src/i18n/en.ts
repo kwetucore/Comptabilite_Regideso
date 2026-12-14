@@ -7,9 +7,9 @@ import type { Dictionary } from "./fr";
 
 export const en: Dictionary = {
   meta: {
-    title: "REGIDESO NK Water distribution and billing, North Kivu",
+    title: "REGIDESO Water distribution and billing, North Kivu",
     description:
-      "REGIDESO NK, water utility in Goma: meter readings, billing per m³ and payment at the counter in our service sites.",
+      "REGIDESO, water utility in Goma: meter readings, billing per m³ and payment at the counter in our service sites.",
   },
 
   org: {
@@ -40,7 +40,7 @@ export const en: Dictionary = {
     ariaMobile: "Mobile navigation",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    logoHome: "REGIDESO NK, back to home",
+    logoHome: "REGIDESO, back to home",
     logoSub: "Water distribution · North Kivu",
     language: "Site language",
     french: "Français",

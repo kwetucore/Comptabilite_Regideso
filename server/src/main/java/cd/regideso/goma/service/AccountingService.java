@@ -1628,7 +1628,7 @@ public class AccountingService {
         requireAccounting(actor);
         return new CompanyIdentity(
                 setting("company.legal_name", "Régie de Distribution d'Eau — Goma"),
-                setting("company.short_name", "REGIDESO NK"),
+                setting("company.short_name", "REGIDESO"),
                 blankToNull(setting("company.rccm", "")),
                 blankToNull(setting("company.id_nat", "")),
                 setting("company.tax_center", "DGI/Goma"),

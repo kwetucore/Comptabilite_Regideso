@@ -77,7 +77,7 @@ app:
     username: ${APP_MAIL_USERNAME:}
     password: ${APP_MAIL_APP_PASSWORD:}
     from: ${APP_MAIL_FROM:}
-    from-name: ${APP_MAIL_FROM_NAME:REGIDESO NK}
+    from-name: ${APP_MAIL_FROM_NAME:REGIDESO}
     # Regroupement : tous les courriels de service partent vers cette adresse
     # (le destinataire réel est rappelé dans le sujet). Laisser vide en
     # production : chaque agent reçoit alors ses propres messages.

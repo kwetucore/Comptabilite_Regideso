@@ -167,7 +167,7 @@ public class AdminService {
 
     private void invite(Actor actor, UUID id, String username, String fullName, String email, String password) {
         try {
-            mail.send(email, "Votre accès au système de facturation — REGIDESO NK",
+            mail.send(email, "Votre accès au système de facturation — REGIDESO",
                     mail.invitation(fullName, username, password, app.publicUrl(), security.idleMinutes()));
             audit.log(actor, "INVITATION_ENVOYEE", "app_user", id, email);
         } catch (ApiException ex) {
@@ -297,7 +297,7 @@ public class AdminService {
         if (email == null) {
             throw ApiException.badRequest("user.emailInvalid", "Adresse courriel invalide");
         }
-        mail.send(email, "Test d'envoi — REGIDESO NK", mail.test(app.publicUrl()));
+        mail.send(email, "Test d'envoi — REGIDESO", mail.test(app.publicUrl()));
         audit.log(actor, "COURRIEL_TEST", "mail_log", null, email);
     }
 

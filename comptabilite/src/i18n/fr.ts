@@ -6,9 +6,9 @@
 
 export const fr = {
   meta: {
-    title: "REGIDESO NK Distribution et facturation de l’eau, Nord-Kivu",
+    title: "REGIDESO Distribution et facturation de l’eau, Nord-Kivu",
     description:
-      "REGIDESO NK, régie de distribution d’eau à Goma : relevé du compteur, facturation au m³ et paiement au guichet dans nos sites de service.",
+      "REGIDESO, régie de distribution d’eau à Goma : relevé du compteur, facturation au m³ et paiement au guichet dans nos sites de service.",
   },
 
   org: {
@@ -39,7 +39,7 @@ export const fr = {
     ariaMobile: "Navigation mobile",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
-    logoHome: "REGIDESO NK, retour à l’accueil",
+    logoHome: "REGIDESO, retour à l’accueil",
     logoSub: "Distribution de l’eau · Nord-Kivu",
     language: "Langue du site",
     french: "Français",

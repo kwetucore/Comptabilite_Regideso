@@ -23,7 +23,7 @@ on conflict (code) do nothing;
 -- pas communiquées : mieux vaut une mention absente qu'un numéro inventé.
 insert into accounting_setting (key, value) values
   ('company.legal_name', 'Régie de Distribution d''Eau — Nord-Kivu'),
-  ('company.short_name', 'REGIDESO NK'),
+  ('company.short_name', 'REGIDESO'),
   ('company.tax_center', 'DGI/Goma — Direction provinciale du Nord-Kivu'),
   ('company.address',    'Avenue du Lac, quartier Les Volcans, Goma'),
   ('company.phone',      '+243 99 000 0000'),

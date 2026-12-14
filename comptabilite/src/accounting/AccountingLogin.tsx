@@ -121,7 +121,7 @@ export default function AccountingLogin() {
             <BrandMark size="md" on="dark" />
             <span className="leading-tight">
               <span className="block text-[0.98rem] font-semibold tracking-[-0.01em] text-white">
-                REGIDESO NK
+                REGIDESO
               </span>
               <span className="block text-[0.68rem] tracking-[0.14em] uppercase text-white/70">
                 Goma · RDC
@@ -158,7 +158,7 @@ export default function AccountingLogin() {
         </div>
 
         <div className="relative flex items-center justify-between border-t border-white/20 pt-5 text-[0.72rem] text-white/60">
-          <span>REGIDESO NK</span>
+          <span>REGIDESO</span>
           <span className="code-id">{new Date().getFullYear()}</span>
         </div>
       </aside>
@@ -168,7 +168,7 @@ export default function AccountingLogin() {
           <div className="flex items-center gap-2.5 lg:hidden">
             <BrandMark size="sm" on="light" />
             <span className="leading-tight">
-              <span className="block text-[0.85rem] font-semibold text-ink-900 dark:text-white">REGIDESO NK</span>
+              <span className="block text-[0.85rem] font-semibold text-ink-900 dark:text-white">REGIDESO</span>
               <span className="block text-[0.6rem] tracking-[0.14em] uppercase text-water-600 dark:text-water-400">
                 {t.accounting.title}
               </span>
