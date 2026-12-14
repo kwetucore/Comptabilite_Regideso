@@ -3728,7 +3728,7 @@ export default function Accounting({
                   header: t.common.actions,
                   align: "right",
                   cell: (row) =>
-                    canManageCharges ? (
+                    canEdit ? (
                       <div className="flex items-center justify-end gap-0.5">
                         <IconButton label={t.accounting.editCharge} onClick={() => editCharge(row)}>
                           <path d="M4 20h4L18 10a2.83 2.83 0 0 0-4-4L4 16v4Z" />
@@ -3753,19 +3753,21 @@ export default function Accounting({
                             </>
                           )}
                         </IconButton>
-                        <IconButton
-                          danger
-                          label={t.accounting.deleteCharge}
-                          onClick={() => {
-                            setChargeTargetError("");
-                            setChargeTarget({ row, action: "delete" });
-                          }}
-                        >
+                        {user?.role === "ADMIN" && (
+                          <IconButton
+                            danger
+                            label={t.accounting.deleteCharge}
+                            onClick={() => {
+                              setChargeTargetError("");
+                              setChargeTarget({ row, action: "delete" });
+                            }}
+                          >
                           <path d="M4 7h16" />
                           <path d="M10 11v6M14 11v6" />
                           <path d="m6 7 1 13h10l1-13" />
                           <path d="M9 7V4h6v3" />
                         </IconButton>
+                        )}
                       </div>
                     ) : null,
                 },
