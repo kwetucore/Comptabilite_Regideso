@@ -85,10 +85,10 @@ export function Report({
           RÉGIE DE DISTRIBUTION D'EAU
         </p>
         <h1 style={{ fontSize: "12px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>{title}</h1>
-        {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 6px" }}>{subtitle}</p>}
+        {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 4px" }}>{subtitle}</p>}
       </div>
 
-      <div style={{ marginRight: "2.3cm", marginBottom: "8px" }}>
+      <div style={{ marginRight: "2.3cm", marginBottom: "4px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "0px 16px" }}>
           {meta.map((item, index) => (
             <div key={index} style={{ display: "flex", gap: "4px", fontSize: "9px", lineHeight: 1.3 }}>
@@ -329,9 +329,9 @@ export async function downloadReportAsWord(data: ReportExportData) {
           ...(data.subtitle
             ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: data.subtitle, size: 18, color: "000000", font: "Arial" })] })]
             : []),
-          new Paragraph({ spacing: { before: 40, after: 40 }, children: [] }),
+          new Paragraph({ spacing: { before: 20, after: 20 }, children: [] }),
           ...(summaryTable ? [summaryTable] : []),
-          new Paragraph({ spacing: { before: 60, after: 60 }, children: [] }),
+          new Paragraph({ spacing: { before: 30, after: 30 }, children: [] }),
           table,
         ],
       },
