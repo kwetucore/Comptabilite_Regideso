@@ -1,0 +1,81 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24717 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< cd.regideso:regideso-goma >----------------------
+[INFO] Building REGIDESO Goma â€” facturation de l'eau 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.5:run (default-cli) > test-compile @ regideso-goma >>>
+[INFO] Loaded 24717 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ regideso-goma ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 12 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ regideso-goma ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ regideso-goma ---
+[INFO] skip non existing resourceDirectory C:\Users\B_A Technology\Desktop\Regideso\server\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ regideso-goma ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] <<< spring-boot:3.3.5:run (default-cli) < test-compile @ regideso-goma <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.5:run (default-cli) @ regideso-goma ---
+[INFO] Loaded 50 auto-discovered prefixes for remote repository ow2-snapshot (prefixes-ow2-snapshot.txt)
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-03T12:02:11.312+02:00  INFO 12232 --- [regideso-goma] [           main] cd.regideso.goma.RegidesoApplication     : Starting RegidesoApplication using Java 17.0.20.1 with PID 12232 (C:\Users\B_A Technology\Desktop\Regideso\server\target\classes started by B_A Technology in C:\Users\B_A Technology\Desktop\Regideso\server)
+2026-12-03T12:02:11.323+02:00  INFO 12232 --- [regideso-goma] [           main] cd.regideso.goma.RegidesoApplication     : The following 1 profile is active: "accounting"
+2026-12-03T12:02:19.282+02:00  INFO 12232 --- [regideso-goma] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-12-03T12:02:19.339+02:00  INFO 12232 --- [regideso-goma] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-03T12:02:19.339+02:00  INFO 12232 --- [regideso-goma] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-12-03T12:02:19.626+02:00  INFO 12232 --- [regideso-goma] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-03T12:02:19.630+02:00  INFO 12232 --- [regideso-goma] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 8050 ms
+2026-12-03T12:02:24.347+02:00  INFO 12232 --- [regideso-goma] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T12:02:24.861+02:00  INFO 12232 --- [regideso-goma] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@31acfd4e
+2026-12-03T12:02:26.497+02:00  INFO 12232 --- [regideso-goma] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T12:02:26.672+02:00  INFO 12232 --- [regideso-goma] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55432/regideso (PostgreSQL 17.11)
+2026-12-03T12:02:26.703+02:00  WARN 12232 --- [regideso-goma] [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: PostgreSQL 17.11 is newer than this version of Flyway and support has not been tested. The latest supported version of PostgreSQL is 16.
+2026-12-03T12:02:26.948+02:00  INFO 12232 --- [regideso-goma] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.204s)
+2026-12-03T12:02:26.999+02:00  INFO 12232 --- [regideso-goma] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 12
+2026-12-03T12:02:27.012+02:00  INFO 12232 --- [regideso-goma] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-03T12:02:30.721+02:00  INFO 12232 --- [regideso-goma] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-03T12:02:30.723+02:00  WARN 12232 --- [regideso-goma] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used for username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider.
+2026-12-03T12:02:32.409+02:00  WARN 12232 --- [regideso-goma] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-12-03T12:02:32.418+02:00  INFO 12232 --- [regideso-goma] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T12:02:32.431+02:00  INFO 12232 --- [regideso-goma] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown c2026-12-03T12:03:30.862+02:00  INFO 22852 --- [regideso-goma] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-03T12:03:30.863+02:00  INFO 22852 --- [regideso-goma] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-03T12:03:30.868+02:00  INFO 22852 --- [regideso-goma] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+2026-12-03T12:03:31.080+02:00  WARN 22852 --- [regideso-goma] [nio-8081-exec-1] o.a.c.util.SessionIdGeneratorBase        : Creation of SecureRandom instance for session ID generation using [SHA1PRNG] took [118] milliseconds.
+2026-12-03T14:28:45.475+02:00  WARN 22852 --- [regideso-goma] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1h46m26s745ms638µs700ns).
+2026-12-03T14:50:07.870+02:00  WARN 22852 --- [regideso-goma] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=2m51s872ms989µs300ns).
+2026-12-03T15:39:17.093+02:00  WARN 22852 --- [regideso-goma] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=34m8s891ms981µs400ns).
+2026-12-04T08:06:22.388+02:00  WARN 22852 --- [regideso-goma] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=16h1m4s781ms366µs900ns).
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  23:55 h
+[INFO] Finished at: 2026-12-04T11:55:40+02:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.3.5:run (default-cli) on project regideso-goma: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
