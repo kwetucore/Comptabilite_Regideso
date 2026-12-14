@@ -23,7 +23,7 @@ export const appFr = {
     ADMIN: "Administrateur",
     DIRECTEUR: "Directeur",
     CAISSIER: "Caissier",
-    CHEF_SITE: "Chef de site",
+    CHEF_SITE: "Chef d'agence",
     CHEF_RECETTES: "Chef des recettes",
     FINANCE: "Finance",
     COORDINATEUR_FINANCE: "Coordinateur de finance",
