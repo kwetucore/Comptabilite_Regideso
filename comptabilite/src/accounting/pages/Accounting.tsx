@@ -3328,7 +3328,16 @@ export default function Accounting({
             />
           </Card>
 
-          <Card title={t.accounting.suppliersTitle} subtitle={t.accounting.suppliersHint} bodyClassName="pt-2">
+          <Card
+            title={t.accounting.suppliersTitle}
+            subtitle={t.accounting.suppliersHint}
+            bodyClassName="pt-2"
+            actions={
+              canEdit ? (
+                <Button size="sm" onClick={openNewSupplier}>{t.accounting.newSupplier}</Button>
+              ) : undefined
+            }
+          >
             <Table
               rows={matching(suppliers, (row) => [row.code, row.name, row.category, row.phone, row.taxId])}
               keyOf={(row) => row.id}
