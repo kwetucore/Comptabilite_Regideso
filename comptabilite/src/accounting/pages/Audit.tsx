@@ -405,14 +405,14 @@ export default function Audit() {
             </Field>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-line bg-[#F7F9FB] px-3 py-2">
-            <span className="text-[0.7rem] font-semibold tracking-[0.07em] uppercase text-ink-400">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-line bg-[#F7F9FB] px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900">
+            <span className="text-[0.7rem] font-semibold tracking-[0.07em] uppercase text-ink-400 dark:text-neutral-400">
               {t.admin.auditDateFilter}
             </span>
             <div
               role="group"
               aria-label={t.admin.auditDateFilter}
-              className="flex items-center gap-0.5 rounded-md border border-line bg-white p-0.5"
+              className="flex items-center gap-0.5 rounded-md border border-line bg-white p-0.5 dark:border-neutral-700 dark:bg-neutral-800"
             >
               {modeOptions.map((option) => (
                 <button
@@ -423,7 +423,7 @@ export default function Audit() {
                   className={`rounded px-2.5 py-1 text-[0.75rem] font-medium transition ${
                     filters.mode === option.value
                       ? "bg-brand-600 text-white shadow-sm"
-                      : "text-ink-500 hover:bg-sand-50 hover:text-ink-900"
+                      : "text-ink-500 hover:bg-sand-50 hover:text-ink-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
                   }`}
                 >
                   {option.label}
@@ -529,9 +529,9 @@ export default function Audit() {
               </div>
             )}
 
-            <div className="ml-auto flex flex-wrap items-center gap-2 text-[0.78rem] text-ink-500">
+            <div className="ml-auto flex flex-wrap items-center gap-2 text-[0.78rem] text-ink-500 dark:text-neutral-400">
               {dayLabel && <span className="capitalize">{dayLabel}</span>}
-              <span className="rounded border border-line bg-white px-2 py-0.5 tnum">
+              <span className="rounded border border-line bg-white px-2 py-0.5 tnum dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
                 {total} {t.admin.auditEntries}
               </span>
             </div>
