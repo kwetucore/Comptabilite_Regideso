@@ -106,7 +106,15 @@ function ActionIcon({
  * modifie le profil (nom, courriel, rôle, site, activation, mot de passe
  * temporaire), déverrouille un compte ou réinitialise ses accès.
  */
-export default function Users({ sites, siteId }: { sites: Site[]; siteId?: string }) {
+export default function Users({
+  sites,
+  siteId,
+  onSitesChange,
+}: {
+  sites: Site[];
+  siteId?: string;
+  onSitesChange?: (updater: (prev: Site[]) => Site[]) => void;
+}) {
   const { t, lang } = useAppI18n();
   const toast = useToast();
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -118,6 +126,9 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
   const [form, setForm] = useState<EditForm>(emptyForm);
   const [creating, setCreating] = useState(false);
   const [createForm, setCreateForm] = useState<CreateForm>(emptyCreateForm);
+  const [siteOpen, setSiteOpen] = useState(false);
+  const [siteForm, setSiteForm] = useState({ code: "", name: "", address: "", phone: "" });
+  const [siteBusy, setSiteBusy] = useState(false);
   const [pending, setPending] = useState<{
     kind: "password" | "totp" | "deactivate";
     user: UserAccount;
@@ -170,6 +181,34 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
     setFailure("");
     setCreateForm(emptyCreateForm);
     setCreating(true);
+  };
+
+  const openSite = () => {
+    setNotice("");
+    setFailure("");
+    setSiteForm({ code: "", name: "", address: "", phone: "" });
+    setSiteOpen(true);
+  };
+
+  const saveSite = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSiteBusy(true);
+    setFailure("");
+    try {
+      const created = await api.admin.createSite({
+        code: siteForm.code.trim(),
+        name: siteForm.name.trim(),
+        address: siteForm.address.trim() || undefined,
+        phone: siteForm.phone.trim() || undefined,
+      });
+      onSitesChange?.((prev) => [...prev, created]);
+      setSiteOpen(false);
+      setNotice(t.admin.siteSaved);
+    } catch (error) {
+      setFailure(errorText(error, t));
+    } finally {
+      setSiteBusy(false);
+    }
   };
 
   const create = async (event: React.FormEvent) => {
@@ -380,6 +419,11 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
             <Button variant="secondary" size="sm" loading={loading} onClick={() => void load()}>
               {t.common.refresh}
             </Button>
+            {!siteId && (
+              <Button variant="secondary" size="sm" onClick={openSite}>
+                {t.admin.newSite}
+              </Button>
+            )}
             <Button size="sm" onClick={openCreate}>
               {t.admin.newUser}
             </Button>
@@ -742,6 +786,56 @@ export default function Users({ sites, siteId }: { sites: Site[]; siteId?: strin
           )}
           {failure && <Alert tone="danger">{failure}</Alert>}
         </div>
+      </Modal>
+
+      <Modal
+        open={siteOpen}
+        title={t.admin.newSite}
+        onClose={() => {
+          if (!siteBusy) setSiteOpen(false);
+        }}
+        footer={
+          <>
+            <Button variant="secondary" disabled={siteBusy} onClick={() => setSiteOpen(false)}>
+              {t.common.cancel}
+            </Button>
+            <Button type="submit" form="site-create-form" loading={siteBusy}>
+              {t.common.save}
+            </Button>
+          </>
+        }
+      >
+        <form id="site-create-form" onSubmit={saveSite} className="space-y-4">
+          {failure && <Alert tone="danger">{failure}</Alert>}
+          <Field label={t.admin.siteCode}>
+            <Input
+              value={siteForm.code}
+              onChange={(event) => setSiteForm({ ...siteForm, code: event.target.value })}
+              required
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </Field>
+          <Field label={t.admin.siteName}>
+            <Input
+              value={siteForm.name}
+              onChange={(event) => setSiteForm({ ...siteForm, name: event.target.value })}
+              required
+            />
+          </Field>
+          <Field label={t.admin.siteAddress}>
+            <Input
+              value={siteForm.address}
+              onChange={(event) => setSiteForm({ ...siteForm, address: event.target.value })}
+            />
+          </Field>
+          <Field label={t.admin.sitePhone}>
+            <Input
+              value={siteForm.phone}
+              onChange={(event) => setSiteForm({ ...siteForm, phone: event.target.value })}
+            />
+          </Field>
+        </form>
       </Modal>
     </div>
   );

@@ -3797,7 +3797,7 @@ export default function Accounting({
         </div>
       )}
 
-      {tab === "users" && <Users sites={sites} siteId={siteId} />}
+      {tab === "users" && <Users sites={sites} siteId={siteId} onSitesChange={setSites} />}
       {tab === "audit" && <Audit />}
       {tab === "approvals" && <Approvals />}
       {tab === "messages" && <Messages />}
