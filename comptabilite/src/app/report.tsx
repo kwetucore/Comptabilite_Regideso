@@ -80,6 +80,9 @@ export function Report({
       </div>
 
       <div style={{ marginRight: "2.3cm" }}>
+        <p style={{ fontSize: "11px", fontWeight: 700, color: "#000", margin: "0 0 4px", textTransform: "uppercase" }}>
+          Régie de Distribution d'Eau
+        </p>
         <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>{title}</h1>
         {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 10px" }}>{subtitle}</p>}
       </div>
@@ -223,7 +226,7 @@ export async function downloadReportAsWord(data: ReportExportData) {
               right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
             },
             children: [
-              new Paragraph({ spacing: { after: 0 }, children: [] }),
+              new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: "Régie de Distribution d'Eau", bold: true, size: 22, color: "000000", font: "Arial" })] }),
             ],
           }),
           new TableCell({
