@@ -81,7 +81,7 @@ export function Report({
 
       <div style={{ marginRight: "2.3cm" }}>
         <p style={{ fontSize: "11px", fontWeight: 700, color: "#000", margin: 0 }}>
-          REGIDESO NK
+          RÉGIE DE DISTRIBUTION D'EAU
         </p>
         <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "4px 0 2px", textTransform: "uppercase" }}>{title}</h1>
         {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 10px" }}>{subtitle}</p>}
@@ -116,7 +116,7 @@ export function printReport() {
 }
 
 export async function downloadReportAsWord(data: ReportExportData) {
-  const companyName = data.companyName ?? "REGIDESO NK";
+  const companyName = data.companyName ?? "RÉGIE DE DISTRIBUTION D'EAU";
 
   let logoBuffer: ArrayBuffer | null = null;
   try {
