@@ -363,9 +363,8 @@ export default function Accounting({
         user.role,
       )
     : false;
-  const canManageExpenseCategories = user
-    ? ["ADMIN", "DIRECTEUR", "COORDINATEUR_FINANCE"].includes(user.role)
-    : false;
+  const canManageExpenseCategories = user?.role === "ADMIN";
+  const canManageCharges = user?.role === "ADMIN";
 
   const [tab, setTab] = useState<Tab>("overview");
   /** Recherche globale : la liste de l'onglet visé est filtrée sur ce texte. */
@@ -3673,7 +3672,7 @@ export default function Accounting({
                     {filteredCharges.length} / {charges.length}
                   </span>
                 )}
-                {canEdit && (
+                {canManageCharges && (
                   <Button size="sm" onClick={newCharge}>{t.accounting.newCharge}</Button>
                 )}
               </div>
@@ -3729,7 +3728,7 @@ export default function Accounting({
                   header: t.common.actions,
                   align: "right",
                   cell: (row) =>
-                    canEdit ? (
+                    canManageCharges ? (
                       <div className="flex items-center justify-end gap-0.5">
                         <IconButton label={t.accounting.editCharge} onClick={() => editCharge(row)}>
                           <path d="M4 20h4L18 10a2.83 2.83 0 0 0-4-4L4 16v4Z" />
