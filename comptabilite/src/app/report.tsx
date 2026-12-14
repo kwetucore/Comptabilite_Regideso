@@ -80,15 +80,16 @@ export function Report({
       </div>
 
       <div style={{ marginRight: "2.3cm" }}>
-        <p style={{ fontSize: "11px", fontWeight: 700, color: "#000", margin: 0 }}>
-          REGIDESO NK
-        </p>
-        <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "4px 0 2px", textTransform: "uppercase" }}>{title}</h1>
+        <h1 style={{ fontSize: "13px", fontWeight: 700, color: "#000", margin: "0 0 2px", textTransform: "uppercase" }}>{title}</h1>
         {subtitle && <p style={{ fontSize: "9px", color: "#000", margin: "0 0 10px" }}>{subtitle}</p>}
       </div>
 
       <div style={{ marginRight: "2.3cm", marginBottom: "12px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "2px 24px" }}>
+          <div style={{ display: "flex", gap: "6px", fontSize: "9px", lineHeight: 1.4 }}>
+            <span style={{ fontWeight: 700, color: "#000" }}>Société :</span>
+            <span style={{ color: "#000" }}>Régie de Distribution d'Eau</span>
+          </div>
           {meta.map((item, index) => (
             <div key={index} style={{ display: "flex", gap: "6px", fontSize: "9px", lineHeight: 1.4 }}>
               <span style={{ fontWeight: 700, color: "#000" }}>{item.label} :</span>
@@ -116,7 +117,7 @@ export function printReport() {
 }
 
 export async function downloadReportAsWord(data: ReportExportData) {
-  const companyName = data.companyName ?? "REGIDESO NK";
+  const companyName = data.companyName ?? "Régie de Distribution d'Eau";
 
   let logoBuffer: ArrayBuffer | null = null;
   try {
@@ -222,7 +223,7 @@ export async function downloadReportAsWord(data: ReportExportData) {
               right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
             },
             children: [
-              new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: companyName, bold: true, size: 22, color: "000000", font: "Arial" })] }),
+              new Paragraph({ spacing: { after: 0 }, children: [] }),
             ],
           }),
           new TableCell({
@@ -249,6 +250,9 @@ export async function downloadReportAsWord(data: ReportExportData) {
   const summaryRows: { label: string; value: string }[] = data.summary ?? [];
   if (data.site && !summaryRows.some((r) => r.label === "SITE")) {
     summaryRows.unshift({ label: "SITE", value: data.site });
+  }
+  if (!summaryRows.some((r) => r.label === "SOCIÉTÉ" || r.label === "SOCIETE" || r.label === "COMPANY")) {
+    summaryRows.unshift({ label: "SOCIÉTÉ", value: companyName });
   }
   if (data.issuedBy && !summaryRows.some((r) => r.label === "ÉTABLI PAR" || r.label === "ISSUED BY")) {
     summaryRows.push({ label: "ÉTABLI PAR", value: data.issuedBy });
