@@ -1789,7 +1789,7 @@ export default function Accounting({
 
             <div className="hidden border-t border-white/15 px-4 py-2 lg:block space-y-1">
               <p className="truncate text-[0.78rem] font-semibold text-white/90">
-                Régie de Distribution d'Eau
+                RÉGIE DE DISTRIBUTION D'EAU
               </p>
               <button
                 type="button"

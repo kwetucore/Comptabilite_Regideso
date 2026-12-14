@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../app/api";
-import type { AuditRow } from "../../app/api";
+import type { AuditRow, UserAccount } from "../../app/api";
 import { errorText } from "../../app/errors";
 import { date, initials, timeOfDay, today } from "../../app/format";
 import { useAppI18n } from "../../app/i18n";
@@ -123,6 +123,7 @@ export default function Audit() {
   const [rows, setRows] = useState<AuditRow[]>([]);
   const [total, setTotal] = useState(0);
   const [actions, setActions] = useState<string[]>([]);
+  const [users, setUsers] = useState<UserAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -160,6 +161,14 @@ export default function Audit() {
       })
       .catch(() => {
         if (!cancelled) setActions([]);
+      });
+    void api.admin
+      .users()
+      .then((list) => {
+        if (!cancelled) setUsers(list);
+      })
+      .catch(() => {
+        if (!cancelled) setUsers([]);
       });
     return () => {
       cancelled = true;
@@ -382,7 +391,17 @@ export default function Audit() {
               </Select>
             </Field>
             <Field label={t.admin.actor} className="lg:w-52">
-              <Input value={filters.actor} onChange={update("actor")} />
+              <Select value={filters.actor} onChange={update("actor")}>
+                <option value="">{t.common.all}</option>
+                {users
+                  .slice()
+                  .sort((a, b) => (a.fullName || a.username).localeCompare(b.fullName || b.username))
+                  .map((user) => (
+                    <option key={user.id} value={user.fullName || user.username}>
+                      {user.fullName || user.username}
+                    </option>
+                  ))}
+              </Select>
             </Field>
           </div>
 
