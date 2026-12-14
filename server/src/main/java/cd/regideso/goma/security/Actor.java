@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * Utilisateur qui exécute une opération, avec son périmètre.
  *
- * Les rôles de guichet et de chef de site ne voient et ne modifient que leur
+ * Les rôles de guichet et de chef d'agence ne voient et ne modifient que leur
  * propre site : le filtre est appliqué ici, jamais décidé par le client.
  */
 public record Actor(UUID id, String name, Role role, UUID siteId) {
@@ -23,7 +23,7 @@ public record Actor(UUID id, String name, Role role, UUID siteId) {
     }
 
     public boolean siteScoped() {
-        return role == Role.CAISSIER || role == Role.CHEF_SITE;
+        return role == Role.CAISSIER || role == Role.CHEF_AGENCE;
     }
 
     public boolean canManage() {

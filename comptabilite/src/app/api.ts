@@ -75,7 +75,7 @@ export type SessionUser = {
     | "ADMIN"
     | "DIRECTEUR"
     | "CAISSIER"
-    | "CHEF_SITE"
+    | "CHEF_AGENCE"
     | "CHEF_RECETTES"
     | "FINANCE"
     | "COORDINATEUR_FINANCE";

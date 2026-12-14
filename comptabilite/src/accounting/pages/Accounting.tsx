@@ -359,7 +359,7 @@ export default function Accounting({
   // Tous les rôles comptables voient et manipulent la même chose : la
   // comptabilité n'est pas cloisonnée par rôle au-delà de l'accès global.
   const canEdit = user
-    ? ["ADMIN", "DIRECTEUR", "CHEF_SITE", "CHEF_RECETTES", "FINANCE", "COORDINATEUR_FINANCE"].includes(
+    ? ["ADMIN", "DIRECTEUR", "CHEF_AGENCE", "CHEF_RECETTES", "FINANCE", "COORDINATEUR_FINANCE"].includes(
         user.role,
       )
     : false;

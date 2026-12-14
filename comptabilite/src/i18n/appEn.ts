@@ -23,7 +23,7 @@ export const appEn: AppDictionary = {
     ADMIN: "Administrator",
     DIRECTEUR: "Director",
     CAISSIER: "Cashier",
-    CHEF_SITE: "Agency manager",
+    CHEF_AGENCE: "Agency manager",
     CHEF_RECETTES: "Revenue manager",
     FINANCE: "Finance",
     COORDINATEUR_FINANCE: "Finance coordinator",

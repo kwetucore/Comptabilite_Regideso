@@ -156,7 +156,7 @@ public class CollaborationRepo {
                 where r.status = 'PENDING'
                   and case creator.role
                         when 'CAISSIER' then 1
-                        when 'CHEF_SITE' then 2
+                        when 'CHEF_AGENCE' then 2
                         when 'CHEF_RECETTES' then 3
                         when 'FINANCE' then 3
                         when 'COORDINATEUR_FINANCE' then 3

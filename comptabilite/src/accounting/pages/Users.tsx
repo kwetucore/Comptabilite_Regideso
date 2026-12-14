@@ -13,14 +13,14 @@ const ROLES = [
   "ADMIN",
   "DIRECTEUR",
   "CAISSIER",
-  "CHEF_SITE",
+  "CHEF_AGENCE",
   "CHEF_RECETTES",
   "FINANCE",
   "COORDINATEUR_FINANCE",
 ] as const;
 
 /** Ces rôles sont rattachés à un site de service. */
-const SITE_ROLES = ["CAISSIER", "CHEF_SITE"];
+const SITE_ROLES = ["CAISSIER", "CHEF_AGENCE"];
 
 type EditForm = {
   fullName: string;

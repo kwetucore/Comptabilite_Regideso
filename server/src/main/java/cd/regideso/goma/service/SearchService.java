@@ -16,7 +16,7 @@ import java.util.List;
  * écritures, immobilisations, comptes, prestations, versements en banque,
  * utilisateurs (administrateur) et demandes d'approbation.
  *
- * Le périmètre suit celui de l'espace comptable : un chef de site ne cherche
+ * Le périmètre suit celui de l'espace comptable : un chef d'agence ne cherche
  * que dans son site ; les fiches de paie et comptes utilisateurs restent
  * réservés à l'administrateur.
  */
@@ -35,7 +35,7 @@ public class SearchService {
     public List<SearchHit> search(Actor actor, String query, Integer limit) {
         Role role = actor.role();
         if (role != Role.ADMIN && role != Role.DIRECTEUR && role != Role.FINANCE && role != Role.COORDINATEUR_FINANCE
-                && role != Role.CHEF_RECETTES && role != Role.CHEF_SITE) {
+                && role != Role.CHEF_RECETTES && role != Role.CHEF_AGENCE) {
             throw ApiException.forbidden("auth.forbidden");
         }
         String text = query == null ? "" : query.trim();

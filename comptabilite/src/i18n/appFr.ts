@@ -23,7 +23,7 @@ export const appFr = {
     ADMIN: "Administrateur",
     DIRECTEUR: "Directeur",
     CAISSIER: "Caissier",
-    CHEF_SITE: "Chef d'agence",
+    CHEF_AGENCE: "Chef d'agence",
     CHEF_RECETTES: "Chef des recettes",
     FINANCE: "Finance",
     COORDINATEUR_FINANCE: "Coordinateur de finance",
@@ -857,7 +857,7 @@ export const appFr = {
     usersNoSite: "Aucun compte rattaché à ce site.",
     passwordKeep: "Laisser vide pour conserver le mot de passe actuel",
     siteHint:
-      "Facultatif. Obligatoire pour un caissier ou un chef de site, qui n’accède qu’aux données de ce site.",
+      "Facultatif. Obligatoire pour un caissier ou un chef d'agence, qui n’accède qu’aux données de ce site.",
     resetTotpConfirm: "Réinitialiser la double authentification de cet agent ?",
     lastLogin: "Dernière connexion",
     bands: "Tranches",

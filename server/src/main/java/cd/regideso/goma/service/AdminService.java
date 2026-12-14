@@ -349,7 +349,7 @@ public class AdminService {
     }
 
     private boolean needsSite(Role role) {
-        return role == Role.CAISSIER || role == Role.CHEF_SITE;
+        return role == Role.CAISSIER || role == Role.CHEF_AGENCE;
     }
 
     private void requireAdmin(Actor actor) {

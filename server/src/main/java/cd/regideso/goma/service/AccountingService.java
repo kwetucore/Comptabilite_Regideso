@@ -119,7 +119,7 @@ public class AccountingService {
     private void requireAccounting(Actor actor) {
         Role role = actor.role();
         if (role != Role.ADMIN && role != Role.DIRECTEUR && role != Role.FINANCE && role != Role.COORDINATEUR_FINANCE
-                && role != Role.CHEF_RECETTES && role != Role.CHEF_SITE) {
+                && role != Role.CHEF_RECETTES && role != Role.CHEF_AGENCE) {
             throw ApiException.forbidden("auth.forbidden");
         }
     }

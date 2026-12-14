@@ -19,7 +19,7 @@ import { ResetPassword } from "./PasswordHelp";
 const ACCOUNTING_ROLES = [
   "ADMIN",
   "DIRECTEUR",
-  "CHEF_SITE",
+  "CHEF_AGENCE",
   "CHEF_RECETTES",
   "FINANCE",
   "COORDINATEUR_FINANCE",
