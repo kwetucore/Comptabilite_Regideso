@@ -273,7 +273,7 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
       setBornes((prev) => [created, ...prev]);
       setCreateOpen(false);
       setForm({ ...emptyBorneForm, siteId: form.siteId, manager });
-      setNotice("Borne ajoutée");
+      setNotice(t.accounting.bornes.added);
     } catch (err) {
       setFailure(errorText(err, t));
     } finally {
@@ -296,7 +296,7 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
       const daily = dailyBySub.get(b.id);
       const prev = daily?.previousIndex ?? (b.lastIndex ?? b.initialIndex ?? 0);
       if (idx < Number(prev)) {
-        setFailure(`Index invalide pour ${b.fullName}: doit être ≥ ${prev}`);
+        setFailure(t.accounting.bornes.invalidIndex.replace("{name}", b.fullName).replace("{prev}", String(prev)));
         setBusy(false);
         return;
       }
@@ -325,9 +325,9 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
       );
       count = toSave.length;
       if (count === 0) {
-        setNotice("Aucun index saisi.");
+        setNotice(t.accounting.bornes.noneEntered);
       } else {
-        setNotice(`${count} relevé(s) enregistré(s).`);
+        setNotice(t.accounting.bornes.savedCount.replace("{count}", String(count)));
       }
       setNewIndexes({});
       await loadBornes();
@@ -343,12 +343,12 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
   };
 
   const removeBorne = async (b: Subscriber) => {
-    if (!window.confirm("Désactiver cette borne ?")) return;
+    if (!window.confirm(t.accounting.bornes.deactivateConfirm)) return;
     setBusy(true);
     try {
-      const updated = await api.subscribers.suspend(b.id, { reason: "Désactivation borne" });
+      const updated = await api.subscribers.suspend(b.id, { reason: t.accounting.bornes.deactivateReason });
       setBornes((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
-      setNotice("Borne désactivée");
+      setNotice(t.accounting.bornes.deactivated);
     } catch (err) {
       setFailure(errorText(err, t));
     } finally {
@@ -357,21 +357,21 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
   };
 
   const exportExcel = () => {
-    const title = `Collecte bornes — ${selectedManager} — ${viewDate}`;
+    const title = `${t.accounting.bornesTitle} — ${selectedManager} — ${viewDate}`;
     const header = [
-      "N°",
-      "Code OB",
-      "Nom de la borne",
-      "Type",
-      "Montant versé",
-      "Index précédent",
-      "Nouvel index",
-      "Différence",
-      "Payé le jour",
-      "Montant à collecte",
-      "Statut",
-      "Signature",
-      "Obs.",
+      t.accounting.bornes.colNum,
+      t.accounting.bornes.colCode,
+      t.accounting.bornes.colName,
+      t.accounting.bornes.colType,
+      t.accounting.bornes.colPaid,
+      t.accounting.bornes.colPrev,
+      t.accounting.bornes.colNew,
+      t.accounting.bornes.colDiff,
+      t.accounting.bornes.colPaidDay,
+      t.accounting.bornes.colToCollect,
+      t.accounting.bornes.colStatus,
+      t.accounting.bornes.colSign,
+      t.accounting.bornes.colObs,
     ];
     const rows: (string | number)[][] = [];
     let totVolume = 0;
@@ -394,7 +394,7 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
         String(managerBornes.indexOf(b) + 1),
         b.reference,
         b.fullName,
-        b.meterSerial ? "Avec compteur" : "Sans compteur",
+        b.meterSerial ? t.accounting.bornes.withMeter : t.accounting.bornes.withoutMeter,
         paid,
         prev,
         finalIdx ?? "",
@@ -495,54 +495,54 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
       {notice && <Alert tone="success">{notice}</Alert>}
       {failure && <Alert tone="danger">{failure}</Alert>}
 
-      <Card title="Gestionnaire" subtitle="Sélectionnez le gestionnaire de bornes pour la collecte hebdomadaire.">
+      <Card title={t.accounting.bornes.managerCard} subtitle={t.accounting.bornes.managerSubtitle}>
         <div className="flex flex-wrap items-end gap-3">
-          <Field label="Gestionnaire">
+          <Field label={t.accounting.bornes.manager}>
             <Select value={selectedManager} onChange={(e) => setSelectedManager(e.target.value)}>
               {managers.map((m) => (
                 <option key={m} value={m}>{m}</option>
               ))}
             </Select>
           </Field>
-          <Field label="Date de collecte">
+          <Field label={t.accounting.bornes.collectDate}>
             <Input type="date" value={collectDate} onChange={(e) => setCollectDate(e.target.value)} />
           </Field>
-          <Field label="Jour affiché (tableau)">
+          <Field label={t.accounting.bornes.viewDate}>
             <Input type="date" value={viewDate} onChange={(e) => setViewDate(e.target.value)} />
           </Field>
-          <Field label="Année">
+          <Field label={t.accounting.bornes.year}>
             <Input type="number" value={periodYear} onChange={(e) => setPeriodYear(e.target.value)} />
           </Field>
-          <Field label="Mois">
+          <Field label={t.accounting.bornes.month}>
             <Input type="number" value={periodMonth} onChange={(e) => setPeriodMonth(e.target.value)} />
           </Field>
-          <Button size="sm" onClick={() => setCreateOpen(true)}>Nouvelle borne</Button>
-          <Button size="sm" variant="secondary" onClick={exportExcel}>Exporter Excel</Button>
+          <Button size="sm" onClick={() => setCreateOpen(true)}>{t.accounting.bornes.newBorne}</Button>
+          <Button size="sm" variant="secondary" onClick={exportExcel}>{t.accounting.bornes.exportExcel}</Button>
         </div>
       </Card>
 
-      <Card title={`Bornes — ${selectedManager}`} subtitle={`${managerBornes.length} borne(s). Tableau du ${viewDate}: index précédent, nouvel index saisi, payé ce jour.`}>
+      <Card title={`${t.accounting.bornes.bornesOf} — ${selectedManager}`} subtitle={`${managerBornes.length} ${t.accounting.bornes.tableSubtitle.replace("{date}", viewDate)}`}>
         <div className="overflow-x-auto">
           {(loadingBornes || loadingDaily) && managerBornes.length === 0 ? (
-            <div className="py-6 text-center text-ink-400 dark:text-neutral-400">Chargement de la collecte…</div>
+            <div className="py-6 text-center text-ink-400 dark:text-neutral-400">{t.accounting.bornes.loading}</div>
           ) : (
             <table className="w-full min-w-[1180px] text-sm">
             <thead>
               <tr className="text-left text-xs uppercase text-ink-400 dark:text-neutral-400 border-b border-line">
-                <th className="px-2 py-2 border border-line">N°</th>
-                <th className="px-2 py-2 border border-line">Code OB</th>
-                <th className="px-2 py-2 border border-line">Nom de la borne</th>
-                <th className="px-2 py-2 border border-line">Type</th>
-                <th className="px-2 py-2 border border-line text-right">Montant versé</th>
-                <th className="px-2 py-2 border border-line text-right">Index préc.</th>
-                <th className="px-2 py-2 border border-line text-center">Nouvel index</th>
-                <th className="px-2 py-2 border border-line text-right">Différence</th>
-                <th className="px-2 py-2 border border-line text-right">Payé le jour</th>
-                <th className="px-2 py-2 border border-line text-right">Montant à collecte</th>
-                <th className="px-2 py-2 border border-line">Statut</th>
-                <th className="px-2 py-2 border border-line">Signature</th>
-                <th className="px-2 py-2 border border-line">Obs.</th>
-                <th className="px-2 py-2 border border-line text-right">Actions</th>
+                <th className="px-2 py-2 border border-line">{t.accounting.bornes.colNum}</th>
+                <th className="px-2 py-2 border border-line">{t.accounting.bornes.colCode}</th>
+                <th className="px-2 py-2 border border-line">{t.accounting.bornes.colName}</th>
+                <th className="px-2 py-2 border border-line">{t.accounting.bornes.colType}</th>
+                <th className="px-2 py-2 border border-line text-right">{t.accounting.bornes.colPaid}</th>
+                <th className="px-2 py-2 border border-line text-right">{t.accounting.bornes.colPrev}</th>
+                <th className="px-2 py-2 border border-line text-center">{t.accounting.bornes.colNew}</th>
+                <th className="px-2 py-2 border border-line text-right">{t.accounting.bornes.colDiff}</th>
+                <th className="px-2 py-2 border border-line text-right">{t.accounting.bornes.colPaidDay}</th>
+                <th className="px-2 py-2 border border-line text-right">{t.accounting.bornes.colToCollect}</th>
+                <th className="px-2 py-2 border border-line">{t.accounting.bornes.colStatus}</th>
+                <th className="px-2 py-2 border border-line">{t.accounting.bornes.colSign}</th>
+                <th className="px-2 py-2 border border-line">{t.accounting.bornes.colObs}</th>
+                <th className="px-2 py-2 border border-line text-right">{t.accounting.bornes.colActions}</th>
               </tr>
             </thead>
             <tbody>
@@ -559,7 +559,7 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
                     <td className="px-2 py-2 border border-line text-center">{idx + 1}</td>
                     <td className="px-2 py-2 border border-line code-id">{b.reference}</td>
                     <td className="px-2 py-2 border border-line">{b.fullName}</td>
-                    <td className="px-2 py-2 border border-line">{b.meterSerial ? "Avec compteur" : "Sans compteur"}</td>
+                    <td className="px-2 py-2 border border-line">{b.meterSerial ? t.accounting.bornes.withMeter : t.accounting.bornes.withoutMeter}</td>
                     <td className="px-2 py-2 border border-line text-right">{number(inv?.paidAmount ?? 0, lang, 0)}</td>
                     <td className="px-2 py-2 border border-line text-right">{number(prev, lang, 0)}</td>
                     <td className="px-2 py-2 border border-line">
@@ -585,7 +585,7 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
                     </td>
                     <td className="px-2 py-2 border border-line text-right">
                       <Button size="sm" variant="danger" onClick={() => void removeBorne(b)}>
-                        Désactiver
+                        {t.accounting.bornes.deactivate}
                       </Button>
                     </td>
                   </tr>
@@ -593,7 +593,7 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
               })}
               {managerBornes.length > 0 && (
                 <tr className="border-t-2 border-line font-bold bg-sand-100 dark:bg-neutral-800">
-                  <td className="px-2 py-2 border border-line" colSpan={3}>TOTAL</td>
+                  <td className="px-2 py-2 border border-line" colSpan={3}>{t.accounting.bornes.total}</td>
                   <td className="px-2 py-2 border border-line" />
                   <td className="px-2 py-2 border border-line text-right">{number(monthlyPaid, lang, 0)}</td>
                   <td className="px-2 py-2 border border-line" />
@@ -611,67 +611,67 @@ export default function Bornes({ sites, siteId }: { sites: Site[]; siteId?: stri
           </table>
           )}
           {managerBornes.length === 0 && !loadingBornes && !loadingDaily && (
-            <div className="py-4 text-center text-ink-400 dark:text-neutral-400">Aucune borne pour ce gestionnaire.</div>
+            <div className="py-4 text-center text-ink-400 dark:text-neutral-400">{t.accounting.bornes.none}</div>
           )}
         </div>
         <div className="mt-4 flex justify-end">
           <Button onClick={() => void saveCollection()} disabled={busy}>
-            Enregistrer la collecte
+            {t.accounting.bornes.saveCollection}
           </Button>
         </div>
       </Card>
 
-      <Card title="Historique de la période" subtitle="Relevés enregistrés pour ce gestionnaire sur la période sélectionnée.">
+      <Card title={t.accounting.bornes.historyTitle} subtitle={t.accounting.bornes.historySubtitle}>
         <Table
           rows={managerReadings}
           keyOf={(r) => r.id}
           loading={loadingReadings}
-          empty="Aucun relevé pour cette période."
+          empty={t.accounting.bornes.noReadings}
           columns={[
-            { header: "Borne", cell: (r) => r.subscriberReference },
-            { header: "Index précédent", align: "right", cell: (r) => number(r.previousIndex ?? 0, lang, 0) },
-            { header: "Nouvel index", align: "right", cell: (r) => number(r.currentIndex, lang, 0) },
-            { header: "Différence", align: "right", cell: (r) => number(r.volume ?? 0, lang, 0) },
-            { header: "Date", cell: (r) => r.readOn },
+            { header: t.accounting.bornes.colBorne, cell: (r) => r.subscriberReference },
+            { header: t.accounting.bornes.colPrevIndex, align: "right", cell: (r) => number(r.previousIndex ?? 0, lang, 0) },
+            { header: t.accounting.bornes.colNewIndex, align: "right", cell: (r) => number(r.currentIndex, lang, 0) },
+            { header: t.accounting.bornes.colDifference, align: "right", cell: (r) => number(r.volume ?? 0, lang, 0) },
+            { header: t.accounting.bornes.colDate, cell: (r) => r.readOn },
           ]}
         />
       </Card>
 
       <Modal
         open={createOpen}
-        title="Nouvelle borne"
+        title={t.accounting.bornes.modalTitle}
         onClose={() => { if (!busy) setCreateOpen(false); }}
         footer={
           <>
             <Button variant="secondary" disabled={busy} onClick={() => setCreateOpen(false)}>
-              Annuler
+              {t.common.cancel}
             </Button>
             <Button type="submit" form="borne-form" disabled={busy}>
-              Enregistrer
+              {t.common.save}
             </Button>
           </>
         }
       >
         <form id="borne-form" onSubmit={saveBorne} className="space-y-4">
           {failure && <Alert tone="danger">{failure}</Alert>}
-          <Field label="Initiales du gestionnaire">
-            <Input value={form.manager} onChange={(e) => setForm({ ...form, manager: e.target.value })} list="borne-managers" required placeholder="ex. DEKE" />
+          <Field label={t.accounting.bornes.managerInitials}>
+            <Input value={form.manager} onChange={(e) => setForm({ ...form, manager: e.target.value })} list="borne-managers" required placeholder={t.accounting.bornes.meterPlaceholder} />
             <datalist id="borne-managers">
               {managers.map((m) => (
                 <option key={m} value={m} />
               ))}
             </datalist>
           </Field>
-          <Field label="Nom de la borne (optionnel)">
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Laisser vide si pas de nom" />
+          <Field label={t.accounting.bornes.borneName}>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t.accounting.bornes.namePlaceholder} />
           </Field>
-          <Field label="Index initial">
+          <Field label={t.accounting.bornes.initialIndex}>
             <Input type="number" step="1" value={form.initialIndex} onChange={(e) => setForm({ ...form, initialIndex: e.target.value })} />
           </Field>
-          <Field label="N° compteur (optionnel)">
+          <Field label={t.accounting.bornes.meterSerial}>
             <Input value={form.meterSerial} onChange={(e) => setForm({ ...form, meterSerial: e.target.value })} />
           </Field>
-          <Field label="Site">
+          <Field label={t.accounting.bornes.site}>
             <Select value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} required>
               {availableSites.map((s) => (
                 <option key={s.id} value={s.id}>{s.code} — {s.name}</option>

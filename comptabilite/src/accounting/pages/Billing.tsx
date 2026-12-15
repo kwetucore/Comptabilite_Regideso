@@ -319,11 +319,11 @@ export default function Billing({
   };
 
   const deactivateSubscriber = async (sub: Subscriber) => {
-    if (!window.confirm("Désactiver cet abonné ?")) return;
+    if (!window.confirm(t.accounting.billingSubDeactivateConfirm)) return;
     setBusy(true);
     setFailure("");
     try {
-      const updated = await api.subscribers.suspend(sub.id, { reason: "Désactivation guichet" });
+      const updated = await api.subscribers.suspend(sub.id, { reason: t.accounting.billingSubDeactivateReason });
       setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
       setNotice(t.accounting.billingSubscriberDeactivated);
     } catch (error) {
@@ -337,7 +337,7 @@ export default function Billing({
     setBusy(true);
     setFailure("");
     try {
-      const updated = await api.subscribers.restore(sub.id, { reason: "Réactivation guichet" });
+      const updated = await api.subscribers.restore(sub.id, { reason: t.accounting.billingSubReactivateReason });
       setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
       setNotice(t.accounting.billingSubscriberReactivated);
     } catch (error) {
@@ -365,7 +365,7 @@ export default function Billing({
   const createReading = async (event: React.FormEvent) => {
     event.preventDefault();
     if (selectedReadingSub && Number(readingForm.currentIndex) < (selectedReadingSub.lastIndex ?? 0)) {
-      setFailure("L'index actuel doit être supérieur ou égal au dernier index relevé.");
+      setFailure(t.accounting.billingReadingIndexError);
       return;
     }
     setBusy(true);
@@ -623,7 +623,7 @@ export default function Billing({
             { header: t.common.site, cell: (r) => r.siteCode },
             { header: t.accounting.billingSubLastIndex, align: "right", cell: (r) => number(r.lastIndex ?? 0, lang, 2) },
             { header: t.common.period, cell: (r) => r.lastPeriod ?? "—" },
-            { header: "À relever", cell: () => `${String(month).padStart(2, "0")}/${year}` },
+            { header: t.accounting.billingPendingHeader, cell: () => `${String(month).padStart(2, "0")}/${year}` },
                         { header: t.common.actions, align: "right", cell: (r) => (
                 <Button size="sm" variant="secondary" onClick={() => openReading(r)}>
                   {t.accounting.billingEnterReading}
@@ -652,7 +652,7 @@ export default function Billing({
       {/* Invoices */}
       <Card
         title="Factures"
-        subtitle="Factures de la période (impayées/partielles apparaissent dans le Recouvrement)."
+        subtitle={t.accounting.billingInvoicesHint}
         actions={
           <Button size="sm" variant="secondary" loading={loadingInv} onClick={() => void loadInvoices()}>
             Actualiser
@@ -834,8 +834,8 @@ export default function Billing({
       >
         <form id="reading-form" onSubmit={createReading} className="space-y-4">
           {failure && <Alert tone="danger">{failure}</Alert>}
-          <Field label="Recherche abonné">
-            <Input value={readingSearch} onChange={(e) => setReadingSearch(e.target.value)} placeholder="Référence, nom, quartier…" />
+                     <Field label={t.accounting.billingReadingSearch}>
+            <Input value={readingSearch} onChange={(e) => setReadingSearch(e.target.value)} placeholder={t.accounting.billingReadingSearchPlaceholder} />
           </Field>
           <Field label={t.accounting.billingSubQuartier}>
             <Select value={readingQuartierFilter} onChange={(e) => setReadingQuartierFilter(e.target.value)}>

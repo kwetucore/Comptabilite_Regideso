@@ -37,6 +37,7 @@ import { errorText } from "../../app/errors";
 import { currentPeriod, date, dateTime, money, number, period as periodLabel, today } from "../../app/format";
 import { useAppI18n } from "../../app/i18n";
 import { appFr } from "../../i18n/appFr";
+import { appEn } from "../../i18n/appEn";
 import { useSession } from "../../app/session";
 import { Alert, Badge, Button, Card, Field, IconButton, Input, Modal, PageTitle, Select, StatStrip, Table, type Tone } from "../../app/ui";
 import { Report, printReport, downloadReportAsWord } from "../../app/report";
@@ -438,6 +439,7 @@ export default function Accounting({
   jump?: { tab: string; q: string; nonce: number } | null;
 }) {
   const { t, lang } = useAppI18n();
+  const dict = lang === "en" ? appEn : appFr;
   const { user, logout } = useSession();
   const initial = currentPeriod();
   // Tous les rôles comptables voient et manipulent la même chose : la
@@ -2640,33 +2642,33 @@ export default function Accounting({
           <Card title={t.accounting.agingTitle} subtitle={t.accounting.agingHint} bodyClassName="pt-2" actions={
             aging ? (
               <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                title: appFr.accounting.agingTitle,
-                subtitle: `${appFr.accounting.agingHint} · ${aging.asOf}`,
-                site: selectedSite?.name ?? "Tous les sites",
+                title: dict.accounting.agingTitle,
+                subtitle: `${dict.accounting.agingHint} · ${aging.asOf}`,
+                site: selectedSite?.name ?? t.common.allSites,
                 issuedBy: user?.fullName ?? "—",
-                dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
-                summary: [{ label: "TOTAL", value: money(aging.total, "fr") }],
+                dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                summary: [{ label: "TOTAL", value: money(aging.total, lang) }],
                 columns: [
-                  { header: appFr.common.reference, weight: 12 },
-                  { header: appFr.common.name, weight: 22 },
-                  { header: appFr.accounting.unpaid, weight: 8, align: "right" },
-                  { header: appFr.accounting.current, weight: 10, align: "right" },
-                  { header: appFr.accounting.d30, weight: 10, align: "right" },
-                  { header: appFr.accounting.d60, weight: 10, align: "right" },
-                  { header: appFr.accounting.d90, weight: 10, align: "right" },
-                  { header: appFr.accounting.d180, weight: 10, align: "right" },
-                  { header: appFr.invoices.balance, weight: 12, align: "right" },
+                  { header: dict.common.reference, weight: 12 },
+                  { header: dict.common.name, weight: 22 },
+                  { header: dict.accounting.unpaid, weight: 8, align: "right" },
+                  { header: dict.accounting.current, weight: 10, align: "right" },
+                  { header: dict.accounting.d30, weight: 10, align: "right" },
+                  { header: dict.accounting.d60, weight: 10, align: "right" },
+                  { header: dict.accounting.d90, weight: 10, align: "right" },
+                  { header: dict.accounting.d180, weight: 10, align: "right" },
+                  { header: dict.invoices.balance, weight: 12, align: "right" },
                 ],
                 rows: (aging.rows ?? []).map((row) => [
                   row.reference,
                   `${row.fullName} (${row.siteCode})`,
                   String(row.unpaidInvoices),
-                  money(row.d0, "fr"),
-                  money(row.d30, "fr"),
-                  money(row.d60, "fr"),
-                  money(row.d90, "fr"),
-                  money(row.d180, "fr"),
-                  money(row.balance, "fr"),
+                  money(row.d0, lang),
+                  money(row.d30, lang),
+                  money(row.d60, lang),
+                  money(row.d90, lang),
+                  money(row.d180, lang),
+                  money(row.balance, lang),
                 ]),
                 filename: "balance-agee.docx",
               })}>
@@ -2763,34 +2765,34 @@ export default function Accounting({
                   {t.accounting.exportCsv}
                 </Button>
                 <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                  title: appFr.accounting.journalTitle,
-                  subtitle: `${date(journal!.from, "fr")} → ${date(journal!.to, "fr")}`,
-                  site: selectedSite?.name ?? "Tous les sites",
+                  title: dict.accounting.journalTitle,
+                  subtitle: `${date(journal!.from, lang)} → ${date(journal!.to, lang)}`,
+                  site: selectedSite?.name ?? t.common.allSites,
                   issuedBy: user?.fullName ?? "—",
-                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
                   summary: [
-                    { label: "TOTAL DÉBIT", value: money(journal!.totalDebit, "fr") },
-                    { label: "TOTAL CRÉDIT", value: money(journal!.totalCredit, "fr") },
+                    { label: t.accounting.totalDebit, value: money(journal!.totalDebit, lang) },
+                    { label: t.accounting.totalCredit, value: money(journal!.totalCredit, lang) },
                   ],
                   columns: [
-                    { header: appFr.common.date, weight: 10 },
-                    { header: appFr.invoices.number, weight: 8 },
-                    { header: appFr.accounting.account, weight: 10 },
-                    { header: appFr.accounting.accountLabel, weight: 26 },
-                    { header: appFr.accounting.label, weight: 26 },
-                    { header: appFr.accounting.debit, weight: 10, align: "right" },
-                    { header: appFr.accounting.credit, weight: 10, align: "right" },
+                    { header: dict.common.date, weight: 10 },
+                    { header: dict.invoices.number, weight: 8 },
+                    { header: dict.accounting.account, weight: 10 },
+                    { header: dict.accounting.accountLabel, weight: 26 },
+                    { header: dict.accounting.label, weight: 26 },
+                    { header: dict.accounting.debit, weight: 10, align: "right" },
+                    { header: dict.accounting.credit, weight: 10, align: "right" },
                   ],
                   rows: journal!.entries.map((e) => [
-                    date(e.date, "fr"),
+                    date(e.date, lang),
                     `${e.journal} · ${e.document}`,
                     e.account,
-                    accountLabel(e.account, e.accountLabel, "fr"),
-                    entryLabel(e.label, "fr"),
-                    e.debit ? money(e.debit, "fr") : "—",
-                    e.credit ? money(e.credit, "fr") : "—",
+                    accountLabel(e.account, e.accountLabel, lang),
+                    entryLabel(e.label, lang),
+                    e.debit ? money(e.debit, lang) : "—",
+                    e.credit ? money(e.credit, lang) : "—",
                   ]),
-                  totals: ["TOTAL", "", "", "", "", money(journal!.totalDebit, "fr"), money(journal!.totalCredit, "fr")],
+                  totals: ["TOTAL", "", "", "", "", money(journal!.totalDebit, lang), money(journal!.totalCredit, lang)],
                   filename: "journal.docx",
                 })} disabled={!journal}>
                   {t.common.download}
@@ -2914,30 +2916,30 @@ export default function Accounting({
                   {t.common.print ?? "Imprimer (PDF)"}
                 </Button>
                 <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                  title: appFr.accounting.balanceTitle,
-                  subtitle: `${date(trial!.from, "fr")} → ${date(trial!.to, "fr")}`,
-                  site: selectedSite?.name ?? "Tous les sites",
+                  title: dict.accounting.balanceTitle,
+                  subtitle: `${date(trial!.from, lang)} → ${date(trial!.to, lang)}`,
+                  site: selectedSite?.name ?? t.common.allSites,
                   issuedBy: user?.fullName ?? "—",
-                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
                   summary: [
-                    { label: "TOTAL DÉBIT", value: money(trial!.totalDebit, "fr") },
-                    { label: "TOTAL CRÉDIT", value: money(trial!.totalCredit, "fr") },
+                    { label: t.accounting.totalDebit, value: money(trial!.totalDebit, lang) },
+                    { label: t.accounting.totalCredit, value: money(trial!.totalCredit, lang) },
                   ],
                   columns: [
-                    { header: "COMPTE", weight: 12 },
-                    { header: "LIBELLÉ DU COMPTE", weight: 43 },
-                    { header: "CLASSE", weight: 11, align: "center" },
-                    { header: "DÉBIT", weight: 17, align: "right" },
-                    { header: "CRÉDIT", weight: 17, align: "right" },
+                    { header: t.accounting.account, weight: 12 },
+                    { header: t.accounting.accountLabel, weight: 43 },
+                    { header: t.accounting.accountClass, weight: 11, align: "center" },
+                    { header: t.accounting.debit, weight: 17, align: "right" },
+                    { header: t.accounting.credit, weight: 17, align: "right" },
                   ],
                   rows: trial!.rows.map((row) => [
                     row.account,
-                    accountLabel(row.account, row.label, "fr"),
+                    accountLabel(row.account, row.label, lang),
                     String(row.accountClass),
-                    row.debit ? money(row.debit, "fr") : "—",
-                    row.credit ? money(row.credit, "fr") : "—",
+                    row.debit ? money(row.debit, lang) : "—",
+                    row.credit ? money(row.credit, lang) : "—",
                   ]),
-                  totals: ["TOTAL", "", "", money(trial!.totalDebit, "fr"), money(trial!.totalCredit, "fr")],
+                  totals: ["TOTAL", "", "", money(trial!.totalDebit, lang), money(trial!.totalCredit, lang)],
                   filename: "balance-generale.docx",
                 })} disabled={!trial}>
                   {t.common.download}
@@ -2986,38 +2988,38 @@ export default function Accounting({
           </Card>
           {trial && (
             <Report
-              title={appFr.accounting.balanceTitle}
-              subtitle={`${date(trial.from, "fr")} → ${date(trial.to, "fr")}`}
+              title={dict.accounting.balanceTitle}
+              subtitle={`${date(trial.from, lang)} → ${date(trial.to, lang)}`}
               meta={[
-                { label: appFr.common.site, value: selectedSite?.name ?? "Tous les sites" },
-                { label: appFr.accounting.totalDebit, value: money(trial.totalDebit, "fr") },
-                { label: appFr.accounting.totalCredit, value: money(trial.totalCredit, "fr") },
+                { label: dict.common.site, value: selectedSite?.name ?? t.common.allSites },
+                { label: dict.accounting.totalDebit, value: money(trial.totalDebit, lang) },
+                { label: dict.accounting.totalCredit, value: money(trial.totalCredit, lang) },
               ]}
             >
               <table>
                 <thead>
                   <tr>
-                    <th>{appFr.accounting.account}</th>
-                    <th>{appFr.accounting.accountLabel}</th>
-                    <th>{appFr.accounting.accountClass}</th>
-                    <th style={{ textAlign: "right" }}>{appFr.accounting.debit}</th>
-                    <th style={{ textAlign: "right" }}>{appFr.accounting.credit}</th>
+                    <th>{dict.accounting.account}</th>
+                    <th>{dict.accounting.accountLabel}</th>
+                    <th>{dict.accounting.accountClass}</th>
+                    <th style={{ textAlign: "right" }}>{dict.accounting.debit}</th>
+                    <th style={{ textAlign: "right" }}>{dict.accounting.credit}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {trial.rows.map((row) => (
                     <tr key={row.account}>
                       <td>{row.account}</td>
-                      <td>{accountLabel(row.account, row.label, "fr")}</td>
+                      <td>{accountLabel(row.account, row.label, lang)}</td>
                       <td>{row.accountClass}</td>
-                      <td style={{ textAlign: "right" }}>{row.debit ? money(row.debit, "fr") : "—"}</td>
-                      <td style={{ textAlign: "right" }}>{row.credit ? money(row.credit, "fr") : "—"}</td>
+                      <td style={{ textAlign: "right" }}>{row.debit ? money(row.debit, lang) : "—"}</td>
+                      <td style={{ textAlign: "right" }}>{row.credit ? money(row.credit, lang) : "—"}</td>
                     </tr>
                   ))}
                   <tr>
-                    <td colSpan={3} style={{ textAlign: "right", fontWeight: 700 }}>{appFr.common.total}</td>
-                    <td style={{ textAlign: "right", fontWeight: 700 }}>{money(trial.totalDebit, "fr")}</td>
-                    <td style={{ textAlign: "right", fontWeight: 700 }}>{money(trial.totalCredit, "fr")}</td>
+                    <td colSpan={3} style={{ textAlign: "right", fontWeight: 700 }}>{dict.common.total}</td>
+                    <td style={{ textAlign: "right", fontWeight: 700 }}>{money(trial.totalDebit, lang)}</td>
+                    <td style={{ textAlign: "right", fontWeight: 700 }}>{money(trial.totalCredit, lang)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -3143,26 +3145,26 @@ export default function Accounting({
           <Card title={t.accounting.vatReportTitle} subtitle={`${t.accounting.vatReportHint} · ${periodLabel(year, month, t.months)}`} actions={
             vat ? (
               <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                title: appFr.accounting.vatReportTitle,
-                subtitle: `${appFr.accounting.vatReportHint} · ${periodLabel(year, month, appFr.months)}`,
-                site: selectedSite?.name ?? "Tous les sites",
+                title: dict.accounting.vatReportTitle,
+                subtitle: `${dict.accounting.vatReportHint} · ${periodLabel(year, month, dict.months)}`,
+                site: selectedSite?.name ?? t.common.allSites,
                 issuedBy: user?.fullName ?? "—",
-                dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
                 columns: [
-                  { header: appFr.common.period, weight: 16 },
-                  { header: appFr.accounting.invoicesCount, weight: 12, align: "right" },
-                  { header: appFr.accounting.vatBase, weight: 18, align: "right" },
-                  { header: appFr.accounting.vatCollected, weight: 18, align: "right" },
-                  { header: appFr.accounting.vatDeductible, weight: 18, align: "right" },
-                  { header: appFr.accounting.vatDueLabel, weight: 18, align: "right" },
+                  { header: dict.common.period, weight: 16 },
+                  { header: dict.accounting.invoicesCount, weight: 12, align: "right" },
+                  { header: dict.accounting.vatBase, weight: 18, align: "right" },
+                  { header: dict.accounting.vatCollected, weight: 18, align: "right" },
+                  { header: dict.accounting.vatDeductible, weight: 18, align: "right" },
+                  { header: dict.accounting.vatDueLabel, weight: 18, align: "right" },
                 ],
                 rows: [[
-                  periodLabel(vat.year, vat.month, appFr.months),
+                  periodLabel(vat.year, vat.month, dict.months),
                   String(vat.invoices),
-                  money(vat.base, "fr"),
-                  money(vat.collected, "fr"),
-                  money(vat.deductible, "fr"),
-                  money(vat.due, "fr"),
+                  money(vat.base, lang),
+                  money(vat.collected, lang),
+                  money(vat.deductible, lang),
+                  money(vat.due, lang),
                 ]],
                 filename: "tva.docx",
               })}>
@@ -3199,28 +3201,28 @@ export default function Accounting({
               <>
                 {canEdit && <Button size="sm" onClick={openNewExpense}>{t.accounting.newExpense}</Button>}
                 <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                  title: appFr.accounting.expensesTitle,
-                  subtitle: `${date(from, "fr")} → ${date(to, "fr")}`,
-                  site: selectedSite?.name ?? "Tous les sites",
+                  title: dict.accounting.expensesTitle,
+                  subtitle: `${date(from, lang)} → ${date(to, lang)}`,
+                  site: selectedSite?.name ?? t.common.allSites,
                   issuedBy: user?.fullName ?? "—",
-                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
                   columns: [
-                    { header: appFr.common.date, weight: 12 },
-                    { header: appFr.accounting.account, weight: 12 },
-                    { header: appFr.accounting.expenseCategory, weight: 14 },
-                    { header: appFr.accounting.supplier, weight: 16 },
-                    { header: appFr.accounting.label, weight: 24 },
-                    { header: appFr.accounting.amountHt, weight: 11, align: "right" },
-                    { header: appFr.accounting.vatAmount, weight: 11, align: "right" },
+                    { header: dict.common.date, weight: 12 },
+                    { header: dict.accounting.account, weight: 12 },
+                    { header: dict.accounting.expenseCategory, weight: 14 },
+                    { header: dict.accounting.supplier, weight: 16 },
+                    { header: dict.accounting.label, weight: 24 },
+                    { header: dict.accounting.amountHt, weight: 11, align: "right" },
+                    { header: dict.accounting.vatAmount, weight: 11, align: "right" },
                   ],
                   rows: expenses.map((e) => [
-                    date(e.businessDate, "fr"),
+                    date(e.businessDate, lang),
                     e.accountCode,
-                    appFr.accounting.expenseCategories[e.category as "PRODUITS"] ?? e.category,
+                    dict.accounting.expenseCategories[e.category as "PRODUITS"] ?? e.category,
                     e.supplier ?? "—",
                     e.label,
-                    money(e.amountHt, "fr"),
-                    money(e.vatAmount, "fr"),
+                    money(e.amountHt, lang),
+                    money(e.vatAmount, lang),
                   ]),
                   filename: "depenses.docx",
                 })} disabled={!expenses.length}>
@@ -3378,35 +3380,35 @@ export default function Accounting({
                   {t.accounting.exportCsv}
                 </Button>
                 <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                  title: appFr.accounting.supplierAgingTitle,
-                  subtitle: `${appFr.accounting.supplierAgingHint} · ${supplierAging!.asOf}`,
-                  site: selectedSite?.name ?? "Tous les sites",
+                  title: dict.accounting.supplierAgingTitle,
+                  subtitle: `${dict.accounting.supplierAgingHint} · ${supplierAging!.asOf}`,
+                  site: selectedSite?.name ?? t.common.allSites,
                   issuedBy: user?.fullName ?? "—",
-                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
-                  summary: [{ label: "TOTAL", value: money(supplierAging!.total, "fr") }],
+                  dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  summary: [{ label: "TOTAL", value: money(supplierAging!.total, lang) }],
                   columns: [
-                    { header: appFr.accounting.supplier, weight: 20 },
-                    { header: appFr.accounting.code, weight: 10 },
-                    { header: appFr.accounting.unpaid, weight: 8, align: "right" },
-                    { header: appFr.accounting.oldest, weight: 8, align: "right" },
-                    { header: appFr.accounting.current, weight: 10, align: "right" },
-                    { header: appFr.accounting.d30, weight: 10, align: "right" },
-                    { header: appFr.accounting.d60, weight: 10, align: "right" },
-                    { header: appFr.accounting.d90, weight: 10, align: "right" },
-                    { header: appFr.accounting.d180, weight: 10, align: "right" },
-                    { header: appFr.invoices.balance, weight: 12, align: "right" },
+                    { header: dict.accounting.supplier, weight: 20 },
+                    { header: dict.accounting.code, weight: 10 },
+                    { header: dict.accounting.unpaid, weight: 8, align: "right" },
+                    { header: dict.accounting.oldest, weight: 8, align: "right" },
+                    { header: dict.accounting.current, weight: 10, align: "right" },
+                    { header: dict.accounting.d30, weight: 10, align: "right" },
+                    { header: dict.accounting.d60, weight: 10, align: "right" },
+                    { header: dict.accounting.d90, weight: 10, align: "right" },
+                    { header: dict.accounting.d180, weight: 10, align: "right" },
+                    { header: dict.invoices.balance, weight: 12, align: "right" },
                   ],
                   rows: (supplierAging!.rows ?? []).map((row) => [
                     row.name,
                     row.code,
                     String(row.openInvoices),
                     row.oldestDays > 0 ? `${row.oldestDays}` : "—",
-                    money(row.d0, "fr"),
-                    money(row.d30, "fr"),
-                    money(row.d60, "fr"),
-                    money(row.d90, "fr"),
-                    money(row.d180, "fr"),
-                    money(row.balance, "fr"),
+                    money(row.d0, lang),
+                    money(row.d30, lang),
+                    money(row.d60, lang),
+                    money(row.d90, lang),
+                    money(row.d180, lang),
+                    money(row.balance, lang),
                   ]),
                   filename: "dettes-fournisseurs.docx",
                 })} disabled={!supplierAging}>
@@ -3499,30 +3501,30 @@ export default function Accounting({
               <>
                 {canEdit && <Button size="sm" onClick={openNewAsset}>{t.accounting.newAsset}</Button>}
                 <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                  title: appFr.accounting.assetsTitle,
-                  subtitle: appFr.accounting.assetsHint,
-                  site: selectedSite?.name ?? "Tous les sites",
+                  title: dict.accounting.assetsTitle,
+                  subtitle: dict.accounting.assetsHint,
+                  site: selectedSite?.name ?? t.common.allSites,
                   issuedBy: user?.fullName ?? "—",
-                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
                   columns: [
-                    { header: appFr.accounting.assetCode, weight: 10 },
-                    { header: appFr.accounting.assetLabel, weight: 22 },
-                    { header: appFr.accounting.acquiredOn, weight: 12 },
-                    { header: appFr.accounting.cost, weight: 12, align: "right" },
-                    { header: appFr.accounting.annualDepreciation, weight: 14, align: "right" },
-                    { header: appFr.accounting.accumulated, weight: 14, align: "right" },
-                    { header: appFr.accounting.netValue, weight: 14, align: "right" },
-                    { header: appFr.common.status, weight: 12 },
+                    { header: dict.accounting.assetCode, weight: 10 },
+                    { header: dict.accounting.assetLabel, weight: 22 },
+                    { header: dict.accounting.acquiredOn, weight: 12 },
+                    { header: dict.accounting.cost, weight: 12, align: "right" },
+                    { header: dict.accounting.annualDepreciation, weight: 14, align: "right" },
+                    { header: dict.accounting.accumulated, weight: 14, align: "right" },
+                    { header: dict.accounting.netValue, weight: 14, align: "right" },
+                    { header: dict.common.status, weight: 12 },
                   ],
                   rows: filteredAssets.map((a) => [
                     a.code,
-                    `${a.label} — ${appFr.accounting.assetCategories[a.category as "PRODUCTION"] ?? a.category}`,
-                    date(a.acquiredOn, "fr"),
-                    money(a.cost, "fr"),
-                    money(a.annualDepreciation, "fr"),
-                    money(a.accumulatedDepreciation, "fr"),
-                    money(a.netValue, "fr"),
-                    a.active ? appFr.common.active : appFr.accounting.inactive,
+                    `${a.label} — ${dict.accounting.assetCategories[a.category as "PRODUCTION"] ?? a.category}`,
+                    date(a.acquiredOn, lang),
+                    money(a.cost, lang),
+                    money(a.annualDepreciation, lang),
+                    money(a.accumulatedDepreciation, lang),
+                    money(a.netValue, lang),
+                    a.active ? dict.common.active : dict.accounting.inactive,
                   ]),
                   filename: "immobilisations.docx",
                 })} disabled={!filteredAssets.length}>
@@ -3589,24 +3591,24 @@ export default function Accounting({
               <>
                 {canEdit && <Button size="sm" loading={busy} onClick={() => void saveBudget()}>{t.accounting.saveBudget}</Button>}
                 <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                  title: appFr.accounting.budgetTitle,
-                  subtitle: `${appFr.accounting.budgetHint} · ${year}`,
-                  site: selectedSite?.name ?? "Tous les sites",
+                  title: dict.accounting.budgetTitle,
+                  subtitle: `${dict.accounting.budgetHint} · ${year}`,
+                  site: selectedSite?.name ?? t.common.allSites,
                   issuedBy: user?.fullName ?? "—",
-                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
                   columns: [
-                    { header: appFr.accounting.account, weight: 12 },
-                    { header: appFr.accounting.accountLabel, weight: 38 },
-                    { header: appFr.accounting.budgetAnnual, weight: 16, align: "right" },
-                    { header: appFr.accounting.budgetActual, weight: 16, align: "right" },
-                    { header: appFr.accounting.variance, weight: 18, align: "right" },
+                    { header: dict.accounting.account, weight: 12 },
+                    { header: dict.accounting.accountLabel, weight: 38 },
+                    { header: dict.accounting.budgetAnnual, weight: 16, align: "right" },
+                    { header: dict.accounting.budgetActual, weight: 16, align: "right" },
+                    { header: dict.accounting.variance, weight: 18, align: "right" },
                   ],
                   rows: budget.map((row) => [
                     row.accountCode,
-                    accountLabel(row.accountCode, row.label, "fr"),
-                    money(row.annualAmount, "fr"),
-                    money(row.actual, "fr"),
-                    money(row.actual - row.annualAmount, "fr"),
+                    accountLabel(row.accountCode, row.label, lang),
+                    money(row.annualAmount, lang),
+                    money(row.actual, lang),
+                    money(row.actual - row.annualAmount, lang),
                   ]),
                   filename: "budget.docx",
                 })} disabled={!budget.length}>
@@ -3704,22 +3706,22 @@ export default function Accounting({
               <>
                 {canEdit && <Button loading={busy} onClick={() => void closePeriod()}>{t.accounting.closePeriod}</Button>}
                 <Button variant="secondary" size="sm" onClick={() => downloadReportAsWord({
-                  title: appFr.accounting.closingTitle,
-                  subtitle: appFr.accounting.closingHint,
-                  site: selectedSite?.name ?? "Tous les sites",
+                  title: dict.accounting.closingTitle,
+                  subtitle: dict.accounting.closingHint,
+                  site: selectedSite?.name ?? t.common.allSites,
                   issuedBy: user?.fullName ?? "—",
-                  dateTime: `${new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
+                  dateTime: `${new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "2-digit", month: "long", year: "numeric" })} · ${new Date().toLocaleTimeString(lang === "en" ? "en-US" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}`,
                   columns: [
-                    { header: appFr.common.period, weight: 18 },
-                    { header: appFr.common.status, weight: 14 },
-                    { header: appFr.accounting.closedPeriod, weight: 26 },
-                    { header: appFr.accounting.closedBy, weight: 20 },
-                    { header: appFr.accounting.note, weight: 22 },
+                    { header: dict.common.period, weight: 18 },
+                    { header: dict.common.status, weight: 14 },
+                    { header: dict.accounting.closedPeriod, weight: 26 },
+                    { header: dict.accounting.closedBy, weight: 20 },
+                    { header: dict.accounting.note, weight: 22 },
                   ],
                   rows: (periods ?? []).map((p) => [
-                    periodLabel(p.year, p.month, appFr.months),
-                    p.closed ? appFr.accounting.alreadyClosed : appFr.accounting.open,
-                    p.closedAt ? dateTime(p.closedAt, "fr") : "—",
+                    periodLabel(p.year, p.month, dict.months),
+                    p.closed ? dict.accounting.alreadyClosed : dict.accounting.open,
+                    p.closedAt ? dateTime(p.closedAt, lang) : "—",
                     p.closedBy ?? "—",
                     p.note ?? "—",
                   ]),
