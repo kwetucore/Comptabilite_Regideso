@@ -26,6 +26,7 @@ public class SubscriberRepo {
             rs.getString("full_name"),
             rs.getString("phone"),
             rs.getString("address"),
+            rs.getString("notes"),
             rs.getString("quartier"),
             rs.getString("commune"),
             rs.getString("category"),
@@ -43,7 +44,7 @@ public class SubscriberRepo {
             Jdbc.instant(rs, "created_at"));
 
     private static final String SELECT = """
-            select s.id, s.reference, s.full_name, s.phone, s.address, s.quartier, s.commune,
+            select s.id, s.reference, s.full_name, s.phone, s.address, s.notes, s.quartier, s.commune,
                    s.category, s.payer_type, s.status,
                    s.site_id, st.code as site_code, st.name as site_name,
                    s.meter_serial, s.meter_caliber, s.initial_index, s.created_at,

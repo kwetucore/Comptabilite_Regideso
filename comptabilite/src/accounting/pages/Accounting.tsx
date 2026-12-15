@@ -43,6 +43,8 @@ import { Report, printReport, downloadReportAsWord } from "../../app/report";
 import { accountLabel, chargeLabel, entryLabel, siteLabel } from "../i18nData";
 import Audit from "./Audit";
 import Users from "./Users";
+import Billing from "./Billing";
+import Bornes from "./Bornes";
 import { Approvals, Messages } from "./Collaboration";
 
 type Tab =
@@ -58,6 +60,8 @@ type Tab =
   | "budget"
   | "closing"
   | "charges"
+  | "billing"
+  | "bornes"
   | "users"
   | "audit"
   | "approvals"
@@ -347,6 +351,86 @@ const RAIL_STORAGE_KEY = "regideso.railWidth";
 
 const clampRail = (width: number) => Math.min(RAIL_MAX, Math.max(RAIL_MIN, Math.round(width)));
 
+function ActionsMenu({
+  items,
+  label = "Actions",
+}: {
+  items: { label: string; onClick: () => void; danger?: boolean; disabled?: boolean }[];
+  label?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+
+  useEffect(() => {
+    if (!open) return;
+    const btn = btnRef.current;
+    if (btn) {
+      const r = btn.getBoundingClientRect();
+      setPos({ top: r.bottom + 4, left: Math.max(8, r.right - 160) });
+    }
+    const onPointer = (event: PointerEvent) => {
+      if (menuRef.current?.contains(event.target as Node)) return;
+      if (btnRef.current?.contains(event.target as Node)) return;
+      setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onScroll = () => setOpen(false);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [open]);
+
+  if (items.length === 0) return null;
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex items-center justify-center gap-1 rounded-md border border-transparent px-1.5 py-0.5 text-[0.72rem] font-medium text-ink-600 transition hover:border-line hover:bg-sand-100/70 hover:text-ink-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+      >
+        {label} <span className="text-[0.6rem]">▾</span>
+      </button>
+      {open && (
+        <div
+          ref={menuRef}
+          style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 60 }}
+          className="min-w-[150px] overflow-hidden rounded-md border border-line bg-white shadow-[0_18px_40px_-18px_rgba(15,35,60,0.35)] dark:border-neutral-800 dark:bg-neutral-900"
+        >
+          {items.map((item, index) => (
+            <button
+              key={index}
+              type="button"
+              disabled={item.disabled}
+              onClick={() => {
+                setOpen(false);
+                item.onClick();
+              }}
+              className={`block w-full px-3 py-1.5 text-left text-[0.78rem] transition ${
+                item.danger
+                  ? "text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-900/20"
+                  : "text-ink-700 hover:bg-sand-50 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              } disabled:cursor-not-allowed disabled:opacity-50`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function Accounting({
   jump,
 }: {
@@ -366,7 +450,9 @@ export default function Accounting({
   const canManageExpenseCategories = user?.role === "ADMIN";
   const canManageCharges = user?.role === "ADMIN";
 
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(
+    user?.role === "CHEF_AGENCE" || user?.role === "CHEF_RECETTES" ? "billing" : "overview",
+  );
   /** Recherche globale : la liste de l'onglet visé est filtrée sur ce texte. */
   const [jumpQuery, setJumpQuery] = useState("");
   const [jumpTab, setJumpTab] = useState("");
@@ -612,6 +698,9 @@ export default function Accounting({
         setSupplierAging(ap);
       } else if (tab === "assets") {
         setAssets(await api.accounting.assets());
+      } else if (tab === "billing" || tab === "bornes") {
+        // Ces modules gèrent leur propre chargement (Billing, Bornes).
+        // On ne déclenche aucune requête lourde ici pour éviter le lag.
       } else if (tab === "budget") {
         const rows = await api.accounting.budget(year);
         setBudget(rows);
@@ -1413,39 +1502,60 @@ export default function Accounting({
   const chargeTotalPreview =
     (Number(chargeForm.defaultAmount) || 0) * (1 + (Number(chargeForm.vatRate) || 0) / 100);
 
+  // Un chef d'agence / chef des recettes n'utilise que le guichet : on masque
+  // la comptabilité générale, le budget, la clôture, etc.
+  const billingOnlyRole = user?.role === "CHEF_AGENCE" || user?.role === "CHEF_RECETTES";
+
   const navGroups: { heading: string; items: { key: Tab; label: string }[] }[] = [
-    {
-      heading: t.accounting.navGroups.steering,
-      items: [
-        { key: "overview", label: t.accounting.tabs.overview },
-        { key: "recovery", label: t.accounting.tabs.recovery },
-      ],
-    },
-    {
-      heading: t.accounting.navGroups.ledger,
-      items: [
-        { key: "journal", label: t.accounting.tabs.journal },
-        { key: "ledger", label: t.accounting.tabs.ledger },
-        { key: "statements", label: t.accounting.tabs.statements },
-        { key: "vat", label: t.accounting.tabs.vat },
-      ],
-    },
-    {
-      heading: t.accounting.navGroups.payables,
-      items: [
-        { key: "expenses", label: t.accounting.tabs.expenses },
-        { key: "suppliers", label: t.accounting.tabs.suppliers },
-        { key: "assets", label: t.accounting.tabs.assets },
-      ],
-    },
-    {
-      heading: t.accounting.navGroups.planning,
-      items: [
-        { key: "budget", label: t.accounting.tabs.budget },
-        { key: "closing", label: t.accounting.tabs.closing },
-        { key: "charges", label: t.accounting.tabs.charges },
-      ],
-    },
+    ...(billingOnlyRole
+      ? []
+      : [
+          {
+            heading: t.accounting.navGroups.steering,
+            items: [
+              { key: "overview" as Tab, label: t.accounting.tabs.overview },
+              { key: "recovery" as Tab, label: t.accounting.tabs.recovery },
+            ],
+          },
+          {
+            heading: t.accounting.navGroups.ledger,
+            items: [
+              { key: "journal" as Tab, label: t.accounting.tabs.journal },
+              { key: "ledger" as Tab, label: t.accounting.tabs.ledger },
+              { key: "statements" as Tab, label: t.accounting.tabs.statements },
+              { key: "vat" as Tab, label: t.accounting.tabs.vat },
+            ],
+          },
+          {
+            heading: t.accounting.navGroups.payables,
+            items: [
+              { key: "expenses" as Tab, label: t.accounting.tabs.expenses },
+              { key: "suppliers" as Tab, label: t.accounting.tabs.suppliers },
+              { key: "assets" as Tab, label: t.accounting.tabs.assets },
+            ],
+          },
+          {
+            heading: t.accounting.navGroups.planning,
+            items: [
+              { key: "budget" as Tab, label: t.accounting.tabs.budget },
+              { key: "closing" as Tab, label: t.accounting.tabs.closing },
+              { key: "charges" as Tab, label: t.accounting.tabs.charges },
+            ],
+          },
+        ]),
+    ...( ["ADMIN", "DIRECTEUR", "CHEF_AGENCE", "CHEF_RECETTES"].includes(user?.role ?? "")
+      ? [{
+          heading: t.accounting.billingTitle,
+          items: [{ key: "billing" as Tab, label: t.accounting.tabs.billing }],
+        }]
+      : []),
+    ...( (user?.role === "ADMIN" || user?.role === "DIRECTEUR" ||
+          sites.some((s) => s.id === (user?.siteId ?? "") && s.code === "CSP"))
+      ? [{
+          heading: t.accounting.bornesTitle,
+          items: [{ key: "bornes" as Tab, label: t.accounting.tabs.bornes }],
+        }]
+      : []),
     {
       heading: t.collab.title,
       items: [
@@ -3154,11 +3264,11 @@ export default function Accounting({
                   align: "right",
                   cell: (row) =>
                     canEdit ? (
-                      <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => openEditExpense(row)}>
+                      <div className="flex justify-end gap-0.5">
+                        <Button variant="ghost" size="sm" className="px-1.5 py-0.5 text-[0.72rem]" onClick={() => openEditExpense(row)}>
                           {t.accounting.edit}
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => void deleteExpense(row)}>
+                        <Button variant="ghost" size="sm" className="px-1.5 py-0.5 text-[0.72rem]" onClick={() => void deleteExpense(row)}>
                           {t.accounting.delete}
                         </Button>
                       </div>
@@ -3239,23 +3349,19 @@ export default function Accounting({
                   align: "right",
                   cell: (row) =>
                     canEdit ? (
-                      <div className="flex flex-wrap items-center justify-end gap-1">
-                        {row.balance > 0 && (
-                          <Button variant="secondary" size="sm" onClick={() => openPayment(row)}>
-                            {t.accounting.paySupplierInvoice}
-                          </Button>
-                        )}
-                        {row.paidAmount === 0 && (
-                          <>
-                            <Button variant="ghost" size="sm" onClick={() => openEditInvoice(row)}>
-                              {t.accounting.edit}
-                            </Button>
-                            <Button variant="ghost" size="sm" onClick={() => void deleteInvoice(row)}>
-                              {t.accounting.delete}
-                            </Button>
-                          </>
-                        )}
-                      </div>
+                      <ActionsMenu
+                        items={[
+                          ...(row.balance > 0
+                            ? [{ label: t.accounting.paySupplierInvoice, onClick: () => openPayment(row) }]
+                            : []),
+                          ...(row.paidAmount === 0
+                            ? [
+                                { label: t.accounting.edit, onClick: () => openEditInvoice(row) },
+                                { label: t.accounting.delete, onClick: () => void deleteInvoice(row), danger: true },
+                              ]
+                            : []),
+                        ]}
+                      />
                     ) : null,
                 },
               ]}
@@ -3359,20 +3465,14 @@ export default function Accounting({
                   align: "right",
                   cell: (row) =>
                     canEdit ? (
-                      <div className="flex flex-wrap justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => openEditSupplier(row)}>
-                          {t.accounting.edit}
-                        </Button>
-                        {row.active ? (
-                          <Button variant="ghost" size="sm" onClick={() => void deactivateSupplier(row)}>
-                            {t.accounting.deactivate}
-                          </Button>
-                        ) : (
-                          <Button variant="ghost" size="sm" onClick={() => void activateSupplier(row)}>
-                            {t.accounting.reactivate}
-                          </Button>
-                        )}
-                      </div>
+                      <ActionsMenu
+                        items={[
+                          { label: t.accounting.edit, onClick: () => openEditSupplier(row) },
+                          row.active
+                            ? { label: t.accounting.deactivate, onClick: () => void deactivateSupplier(row), danger: true }
+                            : { label: t.accounting.reactivate, onClick: () => void activateSupplier(row) },
+                        ]}
+                      />
                     ) : null,
                 },
               ]}
@@ -3457,16 +3557,16 @@ export default function Accounting({
                   align: "right",
                   cell: (row) =>
                     canEdit ? (
-                      <div className="flex flex-wrap justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => openEditAsset(row)}>
+                      <div className="flex flex-wrap justify-end gap-0.5">
+                        <Button variant="ghost" size="sm" className="px-1.5 py-0.5 text-[0.72rem]" onClick={() => openEditAsset(row)}>
                           {t.accounting.edit}
                         </Button>
                         {row.active ? (
-                          <Button variant="ghost" size="sm" onClick={() => void deactivateAsset(row)}>
+                          <Button variant="ghost" size="sm" className="px-1.5 py-0.5 text-[0.72rem]" onClick={() => void deactivateAsset(row)}>
                             {t.accounting.writeOff}
                           </Button>
                         ) : (
-                          <Button variant="ghost" size="sm" onClick={() => void activateAsset(row)}>
+                          <Button variant="ghost" size="sm" className="px-1.5 py-0.5 text-[0.72rem]" onClick={() => void activateAsset(row)}>
                             {t.accounting.reactivate}
                           </Button>
                         )}
@@ -3809,6 +3909,8 @@ export default function Accounting({
 
       {tab === "users" && <Users sites={sites} siteId={siteId} onSitesChange={setSites} />}
       {tab === "audit" && <Audit />}
+      {tab === "billing" && <Billing sites={sites} siteId={siteId} />}
+      {tab === "bornes" && <Bornes sites={sites} siteId={siteId} />}
       {tab === "approvals" && <Approvals />}
       {tab === "messages" && <Messages />}
           </div>

@@ -1,5 +1,7 @@
 # Presenting the REGIDESO Accounting System
 
+> 🇫🇷 Version française : [README.fr.md](./README.fr.md)
+
 A walk-through guide for demonstrating the accounting application to stakeholders, auditors,
 or new users. Read it top to bottom, in the same order the screen is laid out: **header first,
 then the left navigation rail from top to bottom, then the administration and collaboration

@@ -104,8 +104,8 @@ export default function AccountingLogin() {
   }
 
   return (
-    <div className="grid h-screen overflow-hidden bg-sand-50 lg:grid-cols-[430px_1fr]">
-      <aside className="relative hidden h-full border-r border-brand-700 bg-linear-to-b from-brand-500 via-brand-600 to-brand-700 px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between">
+    <div className="flex h-screen overflow-hidden bg-sand-50">
+      <aside className="relative hidden h-full w-[430px] shrink-0 border-r border-brand-700 bg-linear-to-b from-brand-500 via-brand-600 to-brand-700 px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -163,8 +163,8 @@ export default function AccountingLogin() {
         </div>
       </aside>
 
-      <main className="flex h-full flex-col overflow-hidden">
-        <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-6">
+      <main className="relative h-full flex-1">
+        <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-6">
           <div className="flex items-center gap-2.5 lg:hidden">
             <BrandMark size="sm" on="light" />
             <span className="leading-tight">
@@ -193,10 +193,10 @@ export default function AccountingLogin() {
           </div>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-4 py-6 sm:px-10 sm:py-10">
-          <div className="w-full max-w-[410px] overflow-hidden rounded-xl border border-line bg-white shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="absolute left-1/2 top-1/2 w-full max-w-[410px] -translate-x-1/2 -translate-y-1/2 px-4">
+          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
             <div className="border-b border-line bg-[#FAFBFD] px-5 py-5 text-center dark:border-neutral-800 dark:bg-neutral-800 sm:px-7 sm:py-6">
-              <h2 className="text-[1.5rem] font-bold tracking-[-0.01em] text-water-600">
+              <h2 className="text-[1.05rem] font-bold tracking-[0.02em] text-water-600 whitespace-nowrap">
                 RÉGIE DE DISTRIBUTION D'EAU
               </h2>
               <p className="mt-1.5 text-[0.85rem] font-medium text-ink-500 dark:text-neutral-400">
@@ -362,7 +362,6 @@ export default function AccountingLogin() {
           </div>
         </div>
 
-        <p className="px-6 pb-5 text-center text-[0.72rem] text-ink-400 sm:px-10">{t.accounting.spaceNote}</p>
       </main>
     </div>
   );

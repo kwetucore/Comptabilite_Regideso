@@ -107,6 +107,7 @@ public final class Dto {
             String fullName,
             String phone,
             String address,
+            String notes,
             String quartier,
             String commune,
             String category,
@@ -163,6 +164,56 @@ public final class Dto {
             String readBy,
             String source,
             boolean billed
+    ) {
+    }
+
+    // --- Collecte hebdomadaire des bornes fontaines -----------------------
+
+    public record BorneWeeklyCollecteView(
+            UUID id,
+            UUID subscriberId,
+            String subscriberReference,
+            String subscriberName,
+            int periodYear,
+            int periodMonth,
+            int week,
+            BigDecimal currentIndex,
+            LocalDate collectedOn,
+            String collectedBy
+    ) {
+    }
+
+    public record BorneWeeklyCollecteRequest(
+            UUID subscriberId,
+            int periodYear,
+            int periodMonth,
+            int week,
+            BigDecimal currentIndex,
+            LocalDate collectedOn
+    ) {
+    }
+
+    // --- Collecte journalière des bornes fontaines -----------------------
+
+    public record BorneDailyCollecteView(
+            UUID id,
+            UUID subscriberId,
+            String subscriberReference,
+            String subscriberName,
+            LocalDate collectDate,
+            BigDecimal previousIndex,
+            BigDecimal currentIndex,
+            BigDecimal volume,
+            String notes,
+            String collectedBy
+    ) {
+    }
+
+    public record BorneDailyCollecteRequest(
+            UUID subscriberId,
+            LocalDate collectDate,
+            BigDecimal currentIndex,
+            BigDecimal previousIndex
     ) {
     }
 

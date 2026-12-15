@@ -114,13 +114,6 @@ export const fr = {
       hours: "7h30 – 15h30",
       note: "",
     },
-    {
-      name: "Bureau central",
-      code: "ADM",
-      address: "Avenue du Lac, Goma",
-      hours: "7h30 – 15h30",
-      note: "Administration, finances et reçus",
-    },
   ],
 
   etapes: [

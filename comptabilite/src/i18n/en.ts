@@ -115,13 +115,6 @@ export const en: Dictionary = {
       hours: "7:30 – 15:30",
       note: "",
     },
-    {
-      name: "Central office",
-      code: "ADM",
-      address: "Avenue du Lac, Goma",
-      hours: "7:30 – 15:30",
-      note: "Administration, finance and receipts",
-    },
   ],
 
   etapes: [

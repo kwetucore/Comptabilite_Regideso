@@ -110,6 +110,7 @@ export type Subscriber = {
   fullName: string;
   phone: string | null;
   address: string | null;
+  notes: string | null;
   quartier: string | null;
   commune: string | null;
   category: "MENAGE" | "COMMERCE" | "INSTITUTION" | "BORNE_FONTAINE";
@@ -129,6 +130,32 @@ export type Subscriber = {
   suspendedOn: string | null;
   suspensionReason: string | null;
   createdAt: string;
+};
+
+export type BorneWeeklyCollecte = {
+  id: string;
+  subscriberId: string;
+  subscriberReference: string;
+  subscriberName: string;
+  periodYear: number;
+  periodMonth: number;
+  week: number;
+  currentIndex: number;
+  collectedOn: string;
+  collectedBy: string | null;
+};
+
+export type BorneDailyCollecte = {
+  id: string;
+  subscriberId: string;
+  subscriberReference: string;
+  subscriberName: string;
+  collectDate: string;
+  previousIndex: number;
+  currentIndex: number;
+  volume: number;
+  notes: string | null;
+  collectedBy: string | null;
 };
 
 export type Reading = {
@@ -932,6 +959,25 @@ export const api = {
       periodMonth?: number;
       source?: string;
     }) => post<Reading>("/readings", body),
+  },
+
+  bornes: {
+    collecte: {
+      list: (params: { siteId?: string; year?: number; month?: number; subscriberId?: string }) =>
+        request<BorneWeeklyCollecte[]>("/bornes/collecte" + query(params)),
+      daily: (params: { siteId?: string; date?: string; subscriberId?: string }) =>
+        request<BorneDailyCollecte[]>("/bornes/collecte/daily" + query(params)),
+      saveDaily: (body: { subscriberId: string; collectDate?: string | null; currentIndex: number; previousIndex?: number | null }) =>
+        post<BorneDailyCollecte>("/bornes/collecte/daily", body),
+      save: (body: {
+        subscriberId: string;
+        periodYear: number;
+        periodMonth: number;
+        week: number;
+        currentIndex: number;
+        collectedOn?: string | null;
+      }) => post<BorneWeeklyCollecte>("/bornes/collecte", body),
+    },
   },
 
   invoices: {

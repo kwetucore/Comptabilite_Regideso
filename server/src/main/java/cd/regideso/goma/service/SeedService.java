@@ -103,8 +103,6 @@ public class SeedService implements ApplicationRunner {
                     "caisse.katindo@regideso.cd"),
             new Staff("caisse.karisimbi", "CaisseKarisimbi@2026", "Caissier — Karisimbi", "CAISSIER", "KAR",
                     "caisse.karisimbi@regideso.cd"),
-            new Staff("caisse.bureau", "CaisseBureau@2026", "Caissier — Bureau central", "CAISSIER", "BCE",
-                    "caisse.bureau@regideso.cd"),
             new Staff("admin.backup", "AdminBackup@2026", "Administrateur de secours", "ADMIN", null,
                     "admin.backup@regideso.cd"),
             new Staff("chef.ndosho", "ChefNdosho@2026", "Chef d'agence de Ndosho", "CHEF_AGENCE", "NDO",
@@ -209,7 +207,7 @@ public class SeedService implements ApplicationRunner {
             subscribers.create(new Dto.SubscriberRequest(
                     reference, person.name(), person.phone(), person.address(), person.category(),
                     site.id(), "CPT-" + (100000 + index * 37), BigDecimal.valueOf(1200 + index * 13L),
-                    "ACTIF", "Abonné de démonstration",
+                    "ACTIF", person.category().equals("BORNE_FONTAINE") ? "DEKE" : "Abonné de démonstration",
                     person.address().split(",")[0].trim(), "Goma", "15", "PRIVE"));
 
             seedHistory(reference);
